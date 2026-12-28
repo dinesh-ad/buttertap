@@ -1,0 +1,1 @@
+.github/scripts/check-private-names.py: # noqa: S603  # git from shutil.which, no shell, fixed arguments
