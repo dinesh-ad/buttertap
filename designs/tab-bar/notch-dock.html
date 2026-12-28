@@ -14,91 +14,122 @@ SPDX-FileCopyrightText: 2026 Dinesh Allimuthu
 SPDX-FileCopyrightText: 2026 Lucide Icons and Contributors
 SPDX-License-Identifier: MIT AND ISC
 -->
-<style>
-@property --l { syntax: "<length>"; inherits: true; initial-value: 0px; }
-@property --r { syntax: "<length>"; inherits: true; initial-value: 0px; }
-@property --x { syntax: "<length>"; inherits: true; initial-value: 0px; }
-* { box-sizing: border-box; }
+<style data-preview>
 body {
   margin: 0; min-height: 100vh; display: grid; place-items: center;
-  font: 500 15px/1.2 "Plus Jakarta Sans", system-ui, sans-serif; color: #fff;
   background:
     radial-gradient(50% 70% at 0 0, #ff6e96aa, transparent 70%),
     radial-gradient(50% 70% at 100% 20%, #a573ebaa, transparent 70%), #2a1430;
 }
-.tabs {
+</style>
+<style>
+@property --notch-dock-l { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --notch-dock-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --notch-dock-x { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.notch-dock, .notch-dock * { box-sizing: border-box; }
+.notch-dock {
+  --text: #fff; --bar: #54305ce6; --accent: #ff8dab; --accent-deep: #f05279; --on-accent: #29162d;
+  width: fit-content; font: 500 15px/1.2 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--text);
   position: relative; isolation: isolate; display: flex; gap: 4px; padding: 8px; border-radius: 32px;
-  background: linear-gradient(180deg, #ffffff29, #fff0 46%), #341a3acc;
+  background: linear-gradient(180deg, #ffffff29, #fff0 46%), var(--bar);
   -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid #ffffff38;
   box-shadow: inset 0 1.5px 0 #ffffff80, 0 20px 44px -18px #000a;
 }
-.tabs button {
+.notch-dock button {
   all: unset; box-sizing: border-box; position: relative; z-index: 1; cursor: pointer;
   display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 23px;
   transition: color .3s;
 }
-.tabs button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.tabs svg { flex: none; }
-@media (max-width: 560px) { .tabs button { flex-direction: column; justify-content: center; gap: 4px; height: 58px; padding: 0 12px; font-size: 12px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+.notch-dock button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.notch-dock svg { flex: none; }
+@media (max-width: 560px) { .notch-dock button { flex-direction: column; justify-content: center; gap: 4px; height: 58px; padding: 0 12px; font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .notch-dock, .notch-dock *, .notch-dock *::before, .notch-dock *::after { transition: none !important; animation: none !important; } }
 
 /* Notch dock */
-.tabs { margin-top: 40px; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; transition: --x .55s cubic-bezier(.4, 1.25, .5, 1); }
+.notch-dock { margin-top: 40px; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; transition: --notch-dock-x .55s cubic-bezier(.4, 1.25, .5, 1); }
 /* The bar is a layer of its own, so that its notch does not cut the circle. */
-.dock { position: absolute; inset: 0; z-index: -1; border-radius: 24px; background: linear-gradient(180deg, #ffffff2e, #fff0 46%), #54305ce6;
-  -webkit-mask: radial-gradient(circle at var(--x) 0, #0000 35px, #000 36px); mask: radial-gradient(circle at var(--x) 0, #0000 35px, #000 36px); }
-.ball { position: absolute; top: -28px; left: calc(var(--x) - 28px); width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(180deg, #ffffff80, #fff0 50%), linear-gradient(150deg, #ff8dab, #f05279); box-shadow: inset 0 1.5px 0 #fffc, 0 10px 24px -6px #f05279cc; }
-.tabs button { flex-direction: column; justify-content: end; gap: 6px; width: 92px; height: 58px; padding: 0 0 4px; font-size: 13px; }
-.tabs svg { transition: translate .5s cubic-bezier(.4, 1.25, .5, 1), color .3s; }
-.tabs [aria-current] svg { translate: 0 -30px; color: #29162d; }
-@media (max-width: 560px) { .tabs button { width: 78px; } }
+.notch-dock-dock { position: absolute; inset: 0; z-index: -1; border-radius: 24px; background: linear-gradient(180deg, #ffffff2e, #fff0 46%), var(--bar);
+  -webkit-mask: radial-gradient(circle at var(--notch-dock-x) 0, #0000 35px, #000 36px); mask: radial-gradient(circle at var(--notch-dock-x) 0, #0000 35px, #000 36px); }
+.notch-dock-ball { position: absolute; top: -28px; left: calc(var(--notch-dock-x) - 28px); width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(180deg, #ffffff80, #fff0 50%), linear-gradient(150deg, var(--accent), var(--accent-deep)); box-shadow: inset 0 1.5px 0 #fffc, 0 10px 24px -6px color-mix(in srgb, var(--accent-deep) 80%, transparent); }
+.notch-dock button { flex-direction: column; justify-content: end; gap: 6px; width: 92px; height: 58px; padding: 0 0 4px; font-size: 13px; }
+.notch-dock svg { transition: translate .5s cubic-bezier(.4, 1.25, .5, 1), color .3s; }
+.notch-dock [aria-current] svg { translate: 0 -30px; color: var(--on-accent); }
+@media (max-width: 560px) { .notch-dock button { width: 78px; } }
+/* With no chosen tab there is no ball and no notch. */
+.notch-dock:not(:has(> [aria-current])) .notch-dock-ball { display: none; }
+.notch-dock:not(:has(> [aria-current])) .notch-dock-dock { -webkit-mask: none; mask: none; }
 </style>
 </head>
 <body>
-  <nav class="tabs" aria-label="Pages">
-    <span class="dock"></span><span class="ball"></span>
+  <nav class="notch-dock" aria-label="Pages">
+    <span class="notch-dock-dock"></span><span class="notch-dock-ball"></span>
     <button type="button" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"/><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"/></svg><span>Files</span></button>
     <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><span>Alerts</span></button>
     <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg><span>Money</span></button>
     <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg><span>Fitness</span></button>
   </nav>
 <script type="module">
-// Measures the chosen tab, and gives CSS its left edge (--l), its right edge from the right (--r) and its middle (--x).
-const bar = document.querySelector(".tabs");
-const tabs = [...bar.querySelectorAll("button")];
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
-let at = tabs.findIndex((tab) => tab.hasAttribute("aria-current"));
+// Follows aria-current, whoever moves it. Measures the chosen tab, and gives CSS its left edge
+// (--notch-dock-l), its right edge from the right (--notch-dock-r) and its middle (--notch-dock-x).
+// Returns a function that stops all of it.
+function start(root) {
+  const tabs = [...root.querySelectorAll("button")];
+  const isChosen = (tab) => tab.hasAttribute("aria-current");
+  let at = tabs.findIndex(isChosen); // -1: the page belongs to no tab
+  let frame = 0;
 
-function place() {
-  const { offsetLeft: left, offsetWidth: width } = tabs[at];
-  bar.style.setProperty("--l", `${left}px`);
-  bar.style.setProperty("--r", `${bar.clientWidth - left - width}px`);
-  bar.style.setProperty("--x", `${left + width / 2}px`);
+  function place() {
+    if (at < 0) return;
+    const { offsetLeft: left, offsetWidth: width } = tabs[at];
+    root.style.setProperty("--notch-dock-l", `${left}px`);
+    root.style.setProperty("--notch-dock-r", `${root.clientWidth - left - width}px`);
+    root.style.setProperty("--notch-dock-x", `${left + width / 2}px`);
+  }
+
+  // The place without a movement: at the start, and from no tab to a tab or back.
+  function appear() {
+    cancelAnimationFrame(frame);
+    root.style.transition = "none";
+    place();
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => { root.style.transition = ""; });
+    });
+  }
+
+  function follow() {
+    const next = tabs.findIndex(isChosen);
+    if (next === at) return;
+    const from = at;
+    at = next;
+    if (from < 0 || at < 0) return appear();
+    root.dataset.way = at > from ? "on" : "back";
+    place();
+  }
+
+  function press(event) {
+    const tab = event.target.closest("button");
+    if (!tabs.includes(tab) || isChosen(tab)) return;
+    for (const other of tabs) other.removeAttribute("aria-current");
+    tab.setAttribute("aria-current", "page");
+  }
+
+  const size = new ResizeObserver(place);
+  const watch = new MutationObserver(follow);
+  root.addEventListener("click", press);
+  size.observe(root);
+  watch.observe(root, { subtree: true, attributeFilter: ["aria-current"] });
+  appear();
+
+  return () => {
+    root.removeEventListener("click", press);
+    size.disconnect();
+    watch.disconnect();
+    cancelAnimationFrame(frame);
+    root.style.transition = "";
+  };
 }
-
-function choose(next) {
-  if (next === at) return;
-  const from = at;
-  bar.dataset.way = next > at ? "on" : "back";
-  tabs[at].removeAttribute("aria-current");
-  tabs[next].setAttribute("aria-current", "page");
-  at = next;
-  place();
-  if (!calm.matches) moved?.(Math.min(Math.abs(next - from), 3));
-}
-
-bar.addEventListener("click", (event) => {
-  const tab = event.target.closest("button");
-  if (tab) choose(tabs.indexOf(tab));
-});
-// The first place without a movement, and a new one when the bar changes size.
-bar.style.transition = "none";
-new ResizeObserver(place).observe(bar);
-place();
-requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = ""; }));
-
-const moved = null;
+for (const root of document.querySelectorAll(".notch-dock")) start(root);
 </script>
 </body>
 </html>
