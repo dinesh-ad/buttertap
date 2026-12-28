@@ -36,10 +36,8 @@ SPDX-License-Identifier: MIT
 <!-- REUSE-IgnoreEnd -->
 
 It is the first comment in the file. Every line is needed, once, and no other line is allowed; only
-`SPDX-FileCopyrightText` may stand several times, once for each holder. `Schemes` is `light`, `dark` or `light, dark`. A
-design with both declares `color-scheme: light dark` in the preview style, and the gallery's switch then changes it; in a
-project the project's own scheme counts. The kind and the address come from the file's place, so the comment does not
-repeat them.
+`SPDX-FileCopyrightText` may stand several times, once for each holder. `Schemes` is `light`, `dark` or `light, dark`. The
+kind and the address come from the file's place, so the comment does not repeat them.
 
 ### So that it can move into a project
 
@@ -51,10 +49,32 @@ repeat them.
 | Every selector in the design's style begins with `.<name>`, and every class inside with `<name>-` * | A project often has its own `.copy` or `.dot`, and its own look for `*` and `body` |
 | `@property` names begin with `--<name>-`, `@keyframes` names with `<name>` * | Both count for the whole page |
 | The root has its own font, text colour and `width: fit-content` | It takes nothing from the page, and does not stretch across it |
-| The main colours stand first in the root's rule: `--text`, `--bar`, `--accent`, `--accent-deep`, `--on-accent`, each only where it is used | Fitting it to a project takes minutes |
+| The main colours stand first in the root's rule: `--text`, `--bar`, `--edge`, `--shadow`, `--accent-from`, `--accent`, `--accent-to`, `--mark`, `--on-accent` and, for the magnifier, `--lens`, each only where it is used | Fitting it to a project takes minutes |
 | The script is one function, `start(root)`, which returns a function that stops everything it started; the last line calls it for every element with the class | Two on one page both work, and React starts, stops and starts again |
 | `aria-current` says which tab is chosen, and the design follows it, also when no tab has it | A project moves it from the page's address |
 | A picture is put inside the file and kept small, and no image file is committed; a file is at most 200 KB * | One file is the whole design, and git keeps every old version for ever |
+
+### Colours
+
+There are two pastel families. All designs of one kind use the same one, so that people compare the designs and not the
+colours: `tab-bar` uses Sky, the next kind Meadow. If the colour is the idea of a design, it keeps its own.
+
+| Name | Sky | Meadow |
+|---|---|---|
+| `--text` | `light-dark(#14253a, #fff)` | `light-dark(#14302a, #fff)` |
+| `--bar` | `light-dark(#ffffffb3, #1b2f47cc)` | `light-dark(#ffffffb3, #1b3b38cc)` |
+| `--accent-from` | `#8eeccd` (mint) | `#fbe694` (butter) |
+| `--accent` | `#8fd0ff` (sky) | `#9fe6b8` (mint) |
+| `--accent-to` | `#c0bbff` (lilac) | `#8adfe6` (aqua) |
+| `--mark` | `light-dark(#2272ab, #8fd0ff)` | `light-dark(#1b7a58, #9fe6b8)` |
+| `--on-accent` | `#14253a` | `#14302a` |
+| page behind | `light-dark(#eaf4fd, #0f1c2c)` | `light-dark(#eefaf3, #0e2322)` |
+
+- Dark words stand on a pastel, never white ones.
+- A thin mark on a light page uses `--mark`, because a pastel on white is too pale (WCAG 1.4.11 asks for 3:1).
+- A design with both schemes writes its colours with `light-dark()` on the root. Its preview style sets
+  `color-scheme: light`, and `dark` inside `@media (prefers-color-scheme: dark)`, because `light-dark()` in a frame has an
+  open fault in Safari (WebKit bug 316680). The gallery's switch then changes it.
 
 ### What the test cannot judge
 
@@ -62,6 +82,7 @@ The test loads a design and presses nothing, so an error that comes only after a
 for accessibility, cannot judge these either. Look at them yourself:
 
 - words over glass or a picture: can they be read everywhere?
+- dark and light: is it good in both?
 - the keyboard: does Tab go through it in a sensible order, and is the focus always visible?
 - reduced movement: with that setting on, does it stay calm and still work?
 - two on one page: do both work, each for itself?

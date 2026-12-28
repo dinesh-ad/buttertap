@@ -15,6 +15,11 @@ Keep the comment at the top, which holds the licence notice, and leave a line th
 **The chosen tab** is the one with `aria-current="page"`. In a real project it usually comes from the page's address: set
 it there, and the design follows. On a page that belongs to no tab, give no tab `aria-current`.
 
+## Dark and light
+
+The page's `color-scheme` decides between dark and light, not the device. A page that sets none gets the light one. A dark
+project sets `color-scheme: dark` on `html`, or on the class of its own switch.
+
 ## Astro
 
 Paste the three parts into one component. It can stand on a page more than once.
