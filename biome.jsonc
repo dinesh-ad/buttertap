@@ -1,8 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  // The designs stay as they were drawn, so only the gallery and the tests are checked.
-  "files": { "includes": ["gallery/**", "tests/**"] },
+  "files": { "includes": ["designs/**", "gallery/**", "tests/**"] },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "assist": { "actions": { "source": { "organizeImports": "on" } } },
   "linter": {
@@ -12,5 +11,7 @@
       "style": { "noNonNullAssertion": "error" },
       "correctness": { "noUnusedImports": "error", "noUnusedVariables": "error" }
     }
-  }
+  },
+  // The designs are linted, their style and script too, but keep the layout they were drawn with.
+  "overrides": [{ "includes": ["designs/**"], "formatter": { "enabled": false } }]
 }

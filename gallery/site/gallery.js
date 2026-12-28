@@ -69,6 +69,7 @@ function load(stage) {
 
 function makeStage(design) {
   const stage = make("div", { className: "stage" }, make("p", { textContent: "Loading" }));
+  stage.dataset.kind = design.kind; // the style gives a tall kind a higher place
   stages.set(stage, design);
   watcher.observe(stage);
   return stage;
