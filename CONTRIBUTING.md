@@ -11,7 +11,7 @@ what is specific here. Pull requests come from collaborators only; ideas are wel
    Use lowercase words with hyphens. The name says what is special about the design, never a number.
 2. Put the comment below after the `<title>`.
 3. Run `corepack pnpm start` and look at the design at http://localhost:4173, on a narrow window too.
-4. Run `corepack pnpm test`. The design needs no test of its own.
+4. Run `corepack pnpm run check` and `corepack pnpm test`. The design needs no test of its own.
 5. Go through "What the test cannot judge", then commit.
 
 An idea may come from anywhere. The code, pictures, logos and text are our own, or have a licence that allows the use;
@@ -52,6 +52,7 @@ kind and the address come from the file's place, so the comment does not repeat 
 | The main colours stand first in the root's rule: `--text`, `--bar`, `--edge`, `--shadow`, `--accent-from`, `--accent`, `--accent-to`, `--mark`, `--on-accent` and, for the magnifier, `--lens`, each only where it is used | Fitting it to a project takes minutes |
 | The script is one function, `start(root)`, which returns a function that stops everything it started; the last line calls it for every element with the class | Two on one page both work, and React starts, stops and starts again |
 | `aria-current` says which tab is chosen, and the design follows it, also when no tab has it | A project moves it from the page's address |
+| Movement stands in `@media (prefers-reduced-motion: no-preference)`, and there is no `!important` | Whoever asks for less movement gets none, and a project can still change every rule |
 | A picture is put inside the file and kept small, and no image file is committed for a design (the gallery and the README have their own); a file is at most 200 KB * | One file is the whole design, and git keeps every old version for ever |
 
 ### Colours
@@ -102,7 +103,7 @@ for accessibility, cannot judge these either. Look at them yourself:
 | Build and see the gallery | `corepack pnpm start`, then open http://localhost:4173 |
 | Test every design and the gallery | `corepack pnpm test` (needs Chrome; `CHROME` names another) |
 | The same in another browser, if Playwright's is installed | `BROWSER=firefox corepack pnpm test`, or `webkit` |
-| Format and lint the gallery and the tests | `corepack pnpm exec biome check --write .` |
+| Lint everything, and format the gallery and the tests | `corepack pnpm exec biome check --write .` |
 | Run the Python tests | `uv run --locked pytest` |
 | Run every check of a commit | `uv run --locked pre-commit run --all-files` |
 | Run the checks of a push | `uv run --locked pre-commit run --hook-stage pre-push --all-files` |

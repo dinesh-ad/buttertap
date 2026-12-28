@@ -47,29 +47,32 @@ body {
 .magnifier button {
   all: unset; box-sizing: border-box; position: relative; z-index: 1; cursor: pointer;
   display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 23px;
-  transition: color .3s;
 }
-.magnifier button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .magnifier svg { flex: none; }
 @media (max-width: 560px) { .magnifier button { flex-direction: column; justify-content: center; gap: 4px; height: 58px; padding: 0 12px; font-size: 12px; } }
-@media (prefers-reduced-motion: reduce) { .magnifier, .magnifier *, .magnifier *::before, .magnifier *::after { transition: none !important; animation: none !important; } }
 
 /* Magnifier */
-.magnifier { --size: 1.25; transition: --magnifier-l .5s cubic-bezier(.3, .9, .3, 1), --magnifier-r .5s cubic-bezier(.3, .9, .3, 1), --magnifier-x .5s cubic-bezier(.3, .9, .3, 1); }
+.magnifier { --size: 1.25; }
 .magnifier-lens { position: absolute; z-index: 2; inset: 3px calc(var(--magnifier-r) - 5px) 3px calc(var(--magnifier-l) - 5px); border-radius: 28px; overflow: hidden; pointer-events: none; background: var(--lens); border: 1px solid light-dark(var(--mark), #ffffff80); box-shadow: inset 0 2px 1px #fffc, inset 0 -8px 14px #c0bbff40, 0 10px 24px -8px var(--shadow); }
 /* A copy of the tabs, larger, moved so that the same point stands in the middle of the lens. */
 .magnifier-copy { position: absolute; top: 4px; left: 50%; display: flex; gap: 4px; width: max-content; transform-origin: 0 50%; transform: scale(var(--size)) translateX(calc(8px - var(--magnifier-x))); }
 /* With no chosen tab there is no lens. */
 .magnifier:not(:has(> [aria-current])) .magnifier-lens { display: none; }
+.magnifier button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+/* Only for people who have not asked for less movement. */
+@media (prefers-reduced-motion: no-preference) {
+  .magnifier button { transition: color .3s; }
+  .magnifier { transition: --magnifier-l .5s cubic-bezier(.3, .9, .3, 1), --magnifier-r .5s cubic-bezier(.3, .9, .3, 1), --magnifier-x .5s cubic-bezier(.3, .9, .3, 1); }
+}
 </style>
 </head>
 <body>
   <nav class="magnifier" aria-label="Pages">
     <span class="magnifier-lens" aria-hidden="true"><span class="magnifier-copy"></span></span>
-    <button type="button" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"/><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"/></svg><span>Files</span></button>
-    <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><span>Alerts</span></button>
-    <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg><span>Money</span></button>
-    <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg><span>Fitness</span></button>
+    <button type="button" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"/><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"/></svg><span>Files</span></button>
+    <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><span>Alerts</span></button>
+    <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg><span>Money</span></button>
+    <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg><span>Fitness</span></button>
   </nav>
 <script type="module">
 // Follows aria-current, whoever moves it. Measures the chosen tab, and gives CSS its left edge

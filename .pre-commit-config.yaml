@@ -122,10 +122,10 @@ repos:
         always_run: true
         stages: [pre-commit]
       - id: biome
-        name: Biome (gallery and tests)
+        name: Biome (designs, gallery and tests)
         language: unsupported
         entry: corepack pnpm run check
-        files: ^(gallery/|tests/.*\.(mjs|html)$|biome\.jsonc$)
+        files: ^(designs/|gallery/|tests/.*\.(mjs|html)$|biome\.jsonc$)
         pass_filenames: false
         stages: [pre-commit]
       - id: uv-lock
