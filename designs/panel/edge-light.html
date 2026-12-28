@@ -53,7 +53,7 @@ body {
 .edge-light h2 { padding: 10px 12px 0; font: inherit; font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
 .edge-light p { padding: 2px 12px 12px; }
 .edge-light-soft { font-size: 13px; color: var(--soft); }
-.edge-light ul { --edge-light-first: .34s cubic-bezier(.3, .7, .2, 1); --edge-light-last: .5s cubic-bezier(.55, .05, .2, 1); position: relative; padding: 0; list-style: none; }
+.edge-light ul { --edge-light-first: .45s cubic-bezier(.35, 0, .1, 1); --edge-light-last: .6s cubic-bezier(.55, 0, .15, 1); position: relative; padding: 0; list-style: none; }
 .edge-light button {
   all: unset; box-sizing: border-box; position: relative; cursor: pointer;
   display: grid; grid-template-columns: 38px 1fr auto; align-items: center; column-gap: 12px;
@@ -88,9 +88,10 @@ body {
   .edge-light ul { transition: --edge-light-t var(--edge-light-last), --edge-light-b var(--edge-light-last); }
   .edge-light ul[data-way="down"] { transition: --edge-light-b var(--edge-light-first), --edge-light-t var(--edge-light-last); }
   .edge-light ul[data-way="up"] { transition: --edge-light-t var(--edge-light-first), --edge-light-b var(--edge-light-last); }
-  /* While the pointer moves the light is close behind it; when the pointer leaves, it takes its time to go home. */
+  /* The light hurries to a pointer that comes in, then stays right under it, and takes its time to go home. */
   .edge-light { transition: --edge-light-x .7s cubic-bezier(.3, .7, .2, 1), --edge-light-y .7s cubic-bezier(.3, .7, .2, 1); }
-  .edge-light[data-near] { transition-duration: .12s; }
+  .edge-light[data-near="coming"] { transition-duration: .12s; }
+  .edge-light[data-near="there"] { transition: none; }
 }
 /* Whoever asks for less transparency or more contrast gets a solid pane. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -119,6 +120,7 @@ function start(root) {
   let at = rows.findIndex(isChosen); // -1: no row is chosen
   let byKey = false;
   let frame = 0;
+  let timer = 0;
 
   function place() {
     rest();
@@ -169,10 +171,14 @@ function start(root) {
   function near(event) {
     if (event.pointerType === "touch") return;
     const { left, top } = root.getBoundingClientRect();
-    root.dataset.near = "";
+    if (!("near" in root.dataset)) {
+      root.dataset.near = "coming";
+      timer = setTimeout(() => { root.dataset.near = "there"; }, 150);
+    }
     light(event.clientX - left, event.clientY - top);
   }
   function leave() {
+    clearTimeout(timer);
     delete root.dataset.near;
     rest();
   }
@@ -188,6 +194,7 @@ function start(root) {
 
   return () => {
     list.removeEventListener("click", press);
+    clearTimeout(timer);
     root.removeEventListener("pointermove", near);
     root.removeEventListener("pointerleave", leave);
     delete root.dataset.near;

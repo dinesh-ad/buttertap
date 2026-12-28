@@ -52,7 +52,7 @@ body {
 .frosted-glass h2 { padding: 10px 12px 0; font: inherit; font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
 .frosted-glass p { padding: 2px 12px 12px; }
 .frosted-glass-soft { font-size: 13px; color: var(--soft); }
-.frosted-glass ul { --frosted-glass-first: .34s cubic-bezier(.3, .7, .2, 1); --frosted-glass-last: .5s cubic-bezier(.55, .05, .2, 1); position: relative; padding: 0; list-style: none; }
+.frosted-glass ul { --frosted-glass-first: .45s cubic-bezier(.35, 0, .1, 1); --frosted-glass-last: .6s cubic-bezier(.55, 0, .15, 1); position: relative; padding: 0; list-style: none; }
 .frosted-glass button {
   all: unset; box-sizing: border-box; position: relative; cursor: pointer;
   display: grid; grid-template-columns: 38px 1fr auto; align-items: center; column-gap: 12px;
@@ -69,7 +69,7 @@ body {
 .frosted-glass { background: linear-gradient(180deg, light-dark(#ffffff80, #ffffff12), #fff0 45%), var(--bar); }
 .frosted-glass ul:has([aria-current])::before {
   background: linear-gradient(180deg, #ffffff80, #fff0 55%), linear-gradient(110deg, var(--accent-from), var(--accent) 45% 60%, var(--accent-to));
-  box-shadow: inset 0 1.5px 0 #fffc, 0 0 0 1px light-dark(color-mix(in srgb, var(--mark) 55%, var(--accent)), transparent), 0 10px 24px -10px color-mix(in srgb, var(--accent) 90%, transparent);
+  box-shadow: inset 0 1.5px 0 #fffc, 0 0 0 1px light-dark(color-mix(in srgb, var(--mark) 70%, var(--accent)), transparent), 0 10px 24px -10px color-mix(in srgb, var(--accent) 90%, transparent);
 }
 .frosted-glass [aria-current], .frosted-glass [aria-current] .frosted-glass-soft { color: var(--on-accent); }
 
@@ -81,8 +81,8 @@ body {
   .frosted-glass ul[data-way="down"] { transition: --frosted-glass-b var(--frosted-glass-first), --frosted-glass-t var(--frosted-glass-last); }
   .frosted-glass ul[data-way="up"] { transition: --frosted-glass-t var(--frosted-glass-first), --frosted-glass-b var(--frosted-glass-last); }
   /* The words of the row that is left change late, when the mark is gone; those of the new one at once. */
-  .frosted-glass button, .frosted-glass button .frosted-glass-soft { transition: color .15s .22s; }
-  .frosted-glass [aria-current], .frosted-glass [aria-current] .frosted-glass-soft { transition: color .15s .06s; }
+  .frosted-glass button, .frosted-glass button .frosted-glass-soft { transition: color .15s .19s; }
+  .frosted-glass [aria-current], .frosted-glass [aria-current] .frosted-glass-soft { transition: color .15s .1s; }
 }
 /* Whoever asks for less transparency or more contrast gets a solid pane. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {

@@ -94,6 +94,8 @@ for accessibility, cannot judge these either. Look at them yourself:
 - dark and light: is it good in both?
 - the keyboard: does Tab go through it in a sensible order, and is the focus always visible?
 - reduced movement: with that setting on, does it stay calm and still work?
+- movement: does one thing travel, start gently and settle, and does nothing jump or swell? Slow it down in the browser's
+  animation tools and look.
 - two on one page: do both work, each for itself?
 - start, stop and start again: is nothing there twice?
 
