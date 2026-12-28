@@ -8,18 +8,21 @@
 Name: Notch dock
 Description: The chosen icon rises into a circle above a round notch in the bar.
 Tags: dock, rising, notch, icons and labels
-Schemes: dark
+Schemes: light, dark
 Inspiration: tab bar ideas by @uiximran
 SPDX-FileCopyrightText: 2026 Dinesh Allimuthu
 SPDX-FileCopyrightText: 2026 Lucide Icons and Contributors
 SPDX-License-Identifier: MIT AND ISC
 -->
 <style data-preview>
+/* Set in words and not as "light dark", because light-dark() in a frame has an open fault in Safari (WebKit bug 316680). */
+:root { color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }
 body {
   margin: 0; min-height: 100vh; display: grid; place-items: center;
   background:
-    radial-gradient(50% 70% at 0 0, #ff6e96aa, transparent 70%),
-    radial-gradient(50% 70% at 100% 20%, #a573ebaa, transparent 70%), #2a1430;
+    radial-gradient(50% 70% at 0 0, light-dark(#8eeccdb3, #8eeccd59), transparent 70%),
+    radial-gradient(50% 70% at 100% 20%, light-dark(#c0bbffb3, #c0bbff59), transparent 70%), light-dark(#eaf4fd, #0f1c2c);
 }
 </style>
 <style>
@@ -28,7 +31,12 @@ body {
 @property --notch-dock-x { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .notch-dock, .notch-dock * { box-sizing: border-box; }
 .notch-dock {
-  --text: #fff; --bar: #54305ce6; --accent: #ff8dab; --accent-deep: #f05279; --on-accent: #29162d;
+  --text: light-dark(#14253a, #fff);
+  --bar: light-dark(#ffffffd9, #2b4766e6);
+  --accent-from: #8eeccd;
+  --accent: #8fd0ff;
+  --accent-to: #c0bbff;
+  --on-accent: #14253a;
   width: fit-content; font: 500 15px/1.2 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--text);
   position: relative; isolation: isolate; display: flex; gap: 4px; padding: 8px; border-radius: 32px;
   background: linear-gradient(180deg, #ffffff29, #fff0 46%), var(--bar);
@@ -51,7 +59,7 @@ body {
 /* The bar is a layer of its own, so that its notch does not cut the circle. */
 .notch-dock-dock { position: absolute; inset: 0; z-index: -1; border-radius: 24px; background: linear-gradient(180deg, #ffffff2e, #fff0 46%), var(--bar);
   -webkit-mask: radial-gradient(circle at var(--notch-dock-x) 0, #0000 35px, #000 36px); mask: radial-gradient(circle at var(--notch-dock-x) 0, #0000 35px, #000 36px); }
-.notch-dock-ball { position: absolute; top: -28px; left: calc(var(--notch-dock-x) - 28px); width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(180deg, #ffffff80, #fff0 50%), linear-gradient(150deg, var(--accent), var(--accent-deep)); box-shadow: inset 0 1.5px 0 #fffc, 0 10px 24px -6px color-mix(in srgb, var(--accent-deep) 80%, transparent); }
+.notch-dock-ball { position: absolute; top: -28px; left: calc(var(--notch-dock-x) - 28px); width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(180deg, #ffffff80, #fff0 50%), linear-gradient(110deg, var(--accent-from), var(--accent) 45% 65%, var(--accent-to)); box-shadow: inset 0 1.5px 0 #fffc, 0 10px 24px -6px color-mix(in srgb, var(--accent) 80%, transparent); }
 .notch-dock button { flex-direction: column; justify-content: end; gap: 6px; width: 92px; height: 58px; padding: 0 0 4px; font-size: 13px; }
 .notch-dock svg { transition: translate .5s cubic-bezier(.4, 1.25, .5, 1), color .3s; }
 .notch-dock [aria-current] svg { translate: 0 -30px; color: var(--on-accent); }
