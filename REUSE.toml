@@ -6,6 +6,15 @@ path = "**"
 SPDX-FileCopyrightText = "2026 Dinesh Allimuthu"
 SPDX-License-Identifier = "MIT"
 
+# The picture of a shared link shows Lucide's icons.
+[[annotations]]
+path = "gallery/site/share.jpg"
+SPDX-FileCopyrightText = [
+  "2026 Dinesh Allimuthu <https://github.com/dinesh-ad/ui-designs>",
+  "2026 Lucide Icons and Contributors",
+]
+SPDX-License-Identifier = "MIT AND ISC"
+
 # The commit policy checker and its tests, copied byte for byte (tests/test_vendored.py).
 [[annotations]]
 path = [".github/scripts/commit_policy.py", ".github/scripts/test_commit_policy.py"]

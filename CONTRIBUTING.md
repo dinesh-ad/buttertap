@@ -52,7 +52,7 @@ kind and the address come from the file's place, so the comment does not repeat 
 | The main colours stand first in the root's rule: `--text`, `--bar`, `--edge`, `--shadow`, `--accent-from`, `--accent`, `--accent-to`, `--mark`, `--on-accent` and, for the magnifier, `--lens`, each only where it is used | Fitting it to a project takes minutes |
 | The script is one function, `start(root)`, which returns a function that stops everything it started; the last line calls it for every element with the class | Two on one page both work, and React starts, stops and starts again |
 | `aria-current` says which tab is chosen, and the design follows it, also when no tab has it | A project moves it from the page's address |
-| A picture is put inside the file and kept small, and no image file is committed; a file is at most 200 KB * | One file is the whole design, and git keeps every old version for ever |
+| A picture is put inside the file and kept small, and no image file is committed for a design (the gallery and the README have their own); a file is at most 200 KB * | One file is the whole design, and git keeps every old version for ever |
 
 ### Colours
 
