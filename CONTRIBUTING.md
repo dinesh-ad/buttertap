@@ -1,9 +1,9 @@
-# Contributing to UI designs
+# Contributing to ButterTap
 
 The rules for every repository are in
 [engineering-practices](https://github.com/Vercroft/engineering-practices/blob/main/STANDARD.md); this file adds only
 what is specific here. Pull requests come from collaborators only; ideas are welcome as
-[issues](https://github.com/dinesh-ad/ui-designs/issues/new/choose).
+[issues](https://github.com/dinesh-ad/buttertap/issues/new/choose).
 
 ## Add a design
 
@@ -31,7 +31,7 @@ Description: One or two sentences on what is special about it.
 Tags: glass, sliding
 Schemes: light, dark
 Inspiration: where the idea comes from, or: none
-SPDX-FileCopyrightText: 2026 Dinesh Allimuthu <https://github.com/dinesh-ad/ui-designs>
+SPDX-FileCopyrightText: 2026 Dinesh Allimuthu <https://github.com/dinesh-ad/buttertap>
 SPDX-License-Identifier: MIT
 -->
 ```
@@ -118,7 +118,7 @@ for accessibility, cannot judge these either. Look at them yourself:
 The hooks need `uv`, `gitleaks` and `lychee` on PATH, libmagic for `reuse`, and Node 24 with corepack.
 
 **Private names.** The hooks refuse the name of private work in a file, a path or a commit message, and in the whole
-history before a push. They read `~/.config/ui-designs/private-names.txt`, one name per line, which each maintainer
+history before a push. They read `~/.config/buttertap/private-names.txt`, one name per line, which each maintainer
 keeps on their own computer; without it every commit is refused. The check prints where a name stands, never the name.
 CI does not have the list.
 
@@ -131,9 +131,9 @@ and `Analyze (javascript-typescript)`. The commit policy, in `Repository checks`
 What is set on GitHub, and what must never cost money, is in
 [docs/repository-settings.md](docs/repository-settings.md).
 
-A merge to `main` publishes the gallery and the designs to https://dinesh-ad.github.io/ui-designs/ through the
+A merge to `main` publishes the gallery and the designs to https://dinesh-ad.github.io/buttertap/ through the
 protected environment `github-pages`. Every published file has build provenance and an SBOM attestation:
-`gh attestation verify <file> --repo dinesh-ad/ui-designs`.
+`gh attestation verify <file> --repo dinesh-ad/buttertap`.
 
 The scripts in `.github/scripts/` that `tests/test_vendored.py` lists are copied byte for byte: change them where they come
 from, not here.

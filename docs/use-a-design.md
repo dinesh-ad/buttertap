@@ -11,7 +11,7 @@ A design's file has three parts to take and one to leave.
 
 The comment at the top must stay, because the licence asks for it; a credit that people can see is
 [welcome but not required](../README.md#licence-and-credit). Leave a line too that says where the code comes from:
-`From ui-designs, tab-bar/liquid-glass, 2026-12-28`.
+`From buttertap, tab-bar/liquid-glass, 2026-12-28`.
 
 **The chosen tab** is the one with `aria-current="page"`. In a real project it usually comes from the page's address: set
 it there, and the design follows. On a page that belongs to no tab, give no tab `aria-current`. A panel's chosen row has

@@ -43,7 +43,7 @@ def throwaway(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     for who in ("AUTHOR", "COMMITTER"):
         monkeypatch.setenv(f"GIT_{who}_NAME", "Test")
         monkeypatch.setenv(f"GIT_{who}_EMAIL", "test@example.invalid")
-    monkeypatch.setenv("UI_DESIGNS_PRIVATE_NAMES", str(root / "private-names.txt"))
+    monkeypatch.setenv("BUTTERTAP_PRIVATE_NAMES", str(root / "private-names.txt"))
     return root
 
 
