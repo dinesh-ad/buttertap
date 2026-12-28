@@ -53,11 +53,14 @@ body {
 
 /* Bounce dot */
 .bounce-dot { padding-bottom: 14px; }
-.bounce-dot-dot { position: absolute; bottom: 7px; left: calc(var(--bounce-dot-x) - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--mark); box-shadow: 0 0 10px var(--accent); transform-origin: 50% 100%; }
+/* Until the script has placed the mark (data-placed), the chosen tab carries it, so that the first picture is right too. */
+.bounce-dot:not([data-placed]) [aria-current]::after { content: ""; bottom: -7px; left: calc(50% - 4px); }
+.bounce-dot-dot { bottom: 7px; left: calc(var(--bounce-dot-x) - 4px); }
+.bounce-dot-dot, .bounce-dot:not([data-placed]) [aria-current]::after { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--mark); box-shadow: 0 0 10px var(--accent); transform-origin: 50% 100%; }
 .bounce-dot button { opacity: .72; }
 .bounce-dot [aria-current] { opacity: 1; }
 /* With no chosen tab there is no dot. */
-.bounce-dot:not(:has(> [aria-current])) .bounce-dot-dot { display: none; }
+.bounce-dot:not([data-placed]) .bounce-dot-dot, .bounce-dot:not(:has(> [aria-current])) .bounce-dot-dot { display: none; }
 .bounce-dot button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 /* Only for people who have not asked for less movement. */
 @media (prefers-reduced-motion: no-preference) {
@@ -94,6 +97,7 @@ function start(root) {
     root.style.setProperty("--bounce-dot-l", `${left}px`);
     root.style.setProperty("--bounce-dot-r", `${root.clientWidth - left - width}px`);
     root.style.setProperty("--bounce-dot-x", `${left + width / 2}px`);
+    root.dataset.placed = "";
   }
 
   // The place without a movement: at the start, and from no tab to a tab or back.

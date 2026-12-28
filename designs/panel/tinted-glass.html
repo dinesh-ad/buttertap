@@ -63,15 +63,16 @@ body {
 .tinted-glass time { font-variant-numeric: tabular-nums; }
 .tinted-glass-icon { display: grid; place-items: center; height: 38px; border-radius: 10px; background: light-dark(#14302a12, #ffffff1a); }
 /* The mark on the chosen row. With no chosen row there is none. */
-.tinted-glass ul:has([aria-current])::before { content: ""; position: absolute; inset: var(--tinted-glass-t) 0 var(--tinted-glass-b); border-radius: 19px; }
+.tinted-glass ul[data-placed]:has([aria-current])::before { content: ""; position: absolute; inset: var(--tinted-glass-t) 0 var(--tinted-glass-b); border-radius: 19px; }
 @media (hover: hover) { .tinted-glass button:not([aria-current]):hover { background: light-dark(#14302a0a, #ffffff0d); } }
 
 /* Tinted glass: every row has its own colour, and the script gives the pane the one of the chosen row. */
-.tinted-glass { --tinted-glass-tint: var(--bar); background: linear-gradient(180deg, light-dark(#ffffff73, #ffffff0a), #fff0 45%), light-dark(color-mix(in srgb, var(--tinted-glass-tint) 48%, var(--bar)), color-mix(in srgb, var(--tinted-glass-tint) 13%, var(--bar))); }
-.tinted-glass ul:has([aria-current])::before { background: light-dark(#ffffffb3, #0e232259); box-shadow: inset 0 1.5px 0 light-dark(#fff, #ffffff3d), 0 0 0 1px color-mix(in srgb, var(--mark) 75%, var(--tinted-glass-tint)), 0 12px 24px -12px var(--shadow); }
-.tinted-glass li:nth-child(3n + 1) { --tinted-glass-own: var(--accent-from); }
-.tinted-glass li:nth-child(3n + 2) { --tinted-glass-own: var(--accent); }
-.tinted-glass li:nth-child(3n) { --tinted-glass-own: var(--accent-to); }
+.tinted-glass { --tinted-glass-tint: var(--tinted-glass-own, var(--bar)); background: linear-gradient(180deg, light-dark(#ffffff73, #ffffff0a), #fff0 45%), light-dark(color-mix(in srgb, var(--tinted-glass-tint) 48%, var(--bar)), color-mix(in srgb, var(--tinted-glass-tint) 13%, var(--bar))); }
+/* Until the script has placed the mark (data-placed), the chosen row carries it, so that the first picture is right too. */
+.tinted-glass ul[data-placed]:has([aria-current])::before, .tinted-glass ul:not([data-placed]) [aria-current] { background: light-dark(#ffffffb3, #0e232259); box-shadow: inset 0 1.5px 0 light-dark(#fff, #ffffff3d), 0 0 0 1px color-mix(in srgb, var(--mark) 75%, var(--tinted-glass-tint)), 0 12px 24px -12px var(--shadow); }
+.tinted-glass li:nth-child(3n + 1), .tinted-glass:has(li:nth-child(3n + 1) > [aria-current]) { --tinted-glass-own: var(--accent-from); }
+.tinted-glass li:nth-child(3n + 2), .tinted-glass:has(li:nth-child(3n + 2) > [aria-current]) { --tinted-glass-own: var(--accent); }
+.tinted-glass li:nth-child(3n), .tinted-glass:has(li:nth-child(3n) > [aria-current]) { --tinted-glass-own: var(--accent-to); }
 .tinted-glass-icon { background: var(--tinted-glass-own); color: var(--on-accent); }
 
 .tinted-glass button:focus-visible { outline: 3px solid var(--mark); outline-offset: -1px; }
@@ -87,7 +88,7 @@ body {
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .tinted-glass { --bar: light-dark(#fff, #14302e); --edge: var(--soft); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
-@media (forced-colors: active) { .tinted-glass ul:has([aria-current])::before { border: 2px solid Highlight; } }
+@media (forced-colors: active) { .tinted-glass ul[data-placed]:has([aria-current])::before, .tinted-glass ul:not([data-placed]) [aria-current] { border: 2px solid Highlight; } }
 </style>
 </head>
 <body>
@@ -112,12 +113,11 @@ function start(root) {
   let frame = 0;
 
   function place() {
-    const tint = at < 0 ? "" : getComputedStyle(rows[at]).getPropertyValue("--tinted-glass-own"); // "" is the plain glass
-    root.style.setProperty("--tinted-glass-tint", tint);
     if (at < 0) return;
     const { offsetTop: top, offsetHeight: height } = rows[at].parentElement;
     list.style.setProperty("--tinted-glass-t", `${top}px`);
     list.style.setProperty("--tinted-glass-b", `${list.clientHeight - top - height}px`);
+    list.dataset.placed = "";
   }
 
   // The place without a movement: at the start, after a key, and from no row to a row or back.

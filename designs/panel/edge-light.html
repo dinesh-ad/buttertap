@@ -63,7 +63,7 @@ body {
 .edge-light time { font-variant-numeric: tabular-nums; }
 .edge-light-icon { display: grid; place-items: center; height: 38px; border-radius: 10px; background: light-dark(#14302a12, #ffffff1a); }
 /* The mark on the chosen row. With no chosen row there is none. */
-.edge-light ul:has([aria-current])::before { content: ""; position: absolute; inset: var(--edge-light-t) 0 var(--edge-light-b); border-radius: 19px; }
+.edge-light ul[data-placed]:has([aria-current])::before { content: ""; position: absolute; inset: var(--edge-light-t) 0 var(--edge-light-b); border-radius: 19px; }
 @media (hover: hover) { .edge-light button:not([aria-current]):hover { background: light-dark(#14302a0a, #ffffff0d); } }
 
 /* Edge light: --edge-light-x and --edge-light-y are the place of the light. */
@@ -77,9 +77,12 @@ body {
   background: radial-gradient(12rem circle at var(--edge-light-x) var(--edge-light-y), light-dark(#e3b91f, var(--accent-from)), light-dark(#2fae7c, var(--accent)) 35%, light-dark(#25a9b5, var(--accent-to)) 62%, transparent);
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-.edge-light ul:has([aria-current])::before { background: light-dark(#ffffff8c, #ffffff0f); box-shadow: inset 0 1px 0 light-dark(#fff, #ffffff2e), 0 0 0 1px light-dark(#14302a14, #ffffff1a); }
-.edge-light ul:has([aria-current])::after { content: ""; position: absolute; inset: calc(var(--edge-light-t) + 17px) auto calc(var(--edge-light-b) + 17px) 0; width: 3px; border-radius: 2px; background: var(--mark); }
-@media (forced-colors: active) { .edge-light ul:has([aria-current])::after { display: none; } }
+/* Until the script has placed the mark (data-placed), the chosen row carries it, so that the first picture is right too. */
+.edge-light ul[data-placed]:has([aria-current])::before, .edge-light ul:not([data-placed]) [aria-current] { background: light-dark(#ffffff8c, #ffffff0f); box-shadow: inset 0 1px 0 light-dark(#fff, #ffffff2e), 0 0 0 1px light-dark(#14302a14, #ffffff1a); }
+.edge-light ul:not([data-placed]) [aria-current]::after { inset: 17px auto 17px 0; }
+.edge-light ul[data-placed]:has([aria-current])::after { inset: calc(var(--edge-light-t) + 17px) auto calc(var(--edge-light-b) + 17px) 0; }
+.edge-light ul[data-placed]:has([aria-current])::after, .edge-light ul:not([data-placed]) [aria-current]::after { content: ""; position: absolute; width: 3px; border-radius: 2px; background: var(--mark); }
+@media (forced-colors: active) { .edge-light ul[data-placed]:has([aria-current])::after, .edge-light ul:not([data-placed]) [aria-current]::after { display: none; } }
 
 .edge-light button:focus-visible { outline: 3px solid var(--mark); outline-offset: -1px; }
 /* Only for people who have not asked for less movement. The edge in front leaves first. The one behind never overshoots,
@@ -97,7 +100,7 @@ body {
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .edge-light { --bar: light-dark(#fff, #14302e); --edge: var(--soft); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
-@media (forced-colors: active) { .edge-light ul:has([aria-current])::before { border: 2px solid Highlight; } }
+@media (forced-colors: active) { .edge-light ul[data-placed]:has([aria-current])::before, .edge-light ul:not([data-placed]) [aria-current] { border: 2px solid Highlight; } }
 </style>
 </head>
 <body>
@@ -128,6 +131,7 @@ function start(root) {
     const { offsetTop: top, offsetHeight: height } = rows[at].parentElement;
     list.style.setProperty("--edge-light-t", `${top}px`);
     list.style.setProperty("--edge-light-b", `${list.clientHeight - top - height}px`);
+    list.dataset.placed = "";
   }
 
   // The place without a movement: at the start, after a key, and from no row to a row or back.

@@ -53,11 +53,15 @@ body {
 
 /* Magnifier */
 .magnifier { --size: 1.25; }
-.magnifier-lens { position: absolute; z-index: 2; inset: 3px calc(var(--magnifier-r) - 5px) 3px calc(var(--magnifier-l) - 5px); border-radius: 28px; overflow: hidden; pointer-events: none; background: var(--lens); border: 1px solid light-dark(var(--mark), #ffffff80); box-shadow: inset 0 2px 1px #fffc, inset 0 -8px 14px #c0bbff40, 0 10px 24px -8px var(--shadow); }
+.magnifier-lens { z-index: 2; inset: 3px calc(var(--magnifier-r) - 5px) 3px calc(var(--magnifier-l) - 5px); border-radius: 28px; overflow: hidden; pointer-events: none; }
+/* Until the script has placed the mark (data-placed), the chosen tab carries it, so that the first picture is right too. */
+.magnifier:not([data-placed]) > [aria-current] { z-index: 2; transform: scale(var(--size)); }
+.magnifier:not([data-placed]) > [aria-current]::before { content: ""; z-index: -1; inset: calc((100% - (100% + 10px) / var(--size)) / 2); border-radius: calc(28px / var(--size)); }
+.magnifier-lens, .magnifier:not([data-placed]) > [aria-current]::before { position: absolute; background: var(--lens); border: 1px solid light-dark(var(--mark), #ffffff80); box-shadow: inset 0 2px 1px #fffc, inset 0 -8px 14px #c0bbff40, 0 10px 24px -8px var(--shadow); }
 /* A copy of the tabs, larger, moved so that the same point stands in the middle of the lens. */
 .magnifier-copy { position: absolute; top: 4px; left: 50%; display: flex; gap: 4px; width: max-content; transform-origin: 0 50%; transform: scale(var(--size)) translateX(calc(8px - var(--magnifier-x))); }
 /* With no chosen tab there is no lens. */
-.magnifier:not(:has(> [aria-current])) .magnifier-lens { display: none; }
+.magnifier:not([data-placed]) .magnifier-lens, .magnifier:not(:has(> [aria-current])) .magnifier-lens { display: none; }
 .magnifier button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 /* Only for people who have not asked for less movement. */
 @media (prefers-reduced-motion: no-preference) {
@@ -90,6 +94,7 @@ function start(root) {
     root.style.setProperty("--magnifier-l", `${left}px`);
     root.style.setProperty("--magnifier-r", `${root.clientWidth - left - width}px`);
     root.style.setProperty("--magnifier-x", `${left + width / 2}px`);
+    root.dataset.placed = "";
   }
 
   // The place without a movement: at the start, and from no tab to a tab or back.

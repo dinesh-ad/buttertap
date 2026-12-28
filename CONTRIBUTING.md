@@ -54,6 +54,7 @@ kind and the address come from the file's place, so the comment does not repeat 
 | The main colours stand first in the root's rule: `--text`, `--soft` (quieter words), `--bar`, `--edge`, `--shadow`, `--accent-from`, `--accent`, `--accent-to`, `--mark`, `--on-accent` and, for the magnifier, `--lens`, each only where it is used | Fitting it to a project takes minutes |
 | The script is one function, `start(root)`, which returns a function that stops everything it started; the last line calls it for every element with the class | Two on one page both work, and React starts, stops and starts again |
 | `aria-current` says which tab or row is chosen, and the design follows it, also when none has it | A project sets it, for tabs from the page's address |
+| Until the script has placed the mark, the chosen tab or row carries it itself, in plain CSS; `place()` then sets `data-placed` | The first picture is right too, on a slow connection and in a page made on a server |
 | Movement stands in `@media (prefers-reduced-motion: no-preference)`, and there is no `!important` | Whoever asks for less movement gets none, and a project can still change every rule |
 | A picture is put inside the file and kept small, and no image file is committed for a design (the gallery and the README have their own); a file is at most 200 KB * | One file is the whole design, and git keeps every old version for ever |
 
@@ -94,6 +95,7 @@ for accessibility, cannot judge these either. Look at them yourself:
 - dark and light: is it good in both?
 - the keyboard: does Tab go through it in a sensible order, and is the focus always visible?
 - reduced movement: with that setting on, does it stay calm and still work?
+- before the script: with JavaScript switched off, can every word be read, and is only the chosen tab or row marked?
 - movement: does one thing travel, start gently and settle, and does nothing jump or swell? Slow it down in the browser's
   animation tools and look.
 - two on one page: do both work, each for itself?
