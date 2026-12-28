@@ -62,7 +62,7 @@ description = "placeholder hosts"
 regexes = ['''(?i)^(?:localhost|(?:[a-z0-9-]+\.)*example(?:\.(?:com|org|net))?|[a-z0-9.-]*\.(?:invalid|test))$''']
 [[rules.allowlists]]
 description = "reviewed public hosts: add one only after reviewing it"
-regexes = ['''(?i)^(?:docs\.github\.com|files\.pythonhosted\.org|fsl\.software|pypi\.org|github\.blog|github\.com|www\.w3\.org|dinesh-ad\.github\.io)$''']
+regexes = ['''(?i)^(?:docs\.github\.com|files\.pythonhosted\.org|fsl\.software|pypi\.org|github\.blog|github\.com|www\.w3\.org|dinesh-ad\.github\.io|(?:api\.)?scorecard\.dev)$''']
 
 # GitHub App installation tokens in the stateless ghs_APPID_JWT form (https://github.blog/changelog/2026-10-02-stateless-github-app-installation-tokens-rolled-out/), which the default github-app-token rule misses.
 [[rules]]
