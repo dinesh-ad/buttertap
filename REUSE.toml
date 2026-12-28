@@ -3,8 +3,17 @@ version = 1
 # This repository's own files. A file with its own SPDX lines is described by those.
 [[annotations]]
 path = "**"
-SPDX-FileCopyrightText = "2026 Dinesh Allimuthu"
+SPDX-FileCopyrightText = "2026 Dinesh Allimuthu <https://github.com/dinesh-ad/ui-designs>"
 SPDX-License-Identifier = "MIT"
+
+# The picture of a shared link shows Lucide's icons.
+[[annotations]]
+path = "gallery/site/share.jpg"
+SPDX-FileCopyrightText = [
+  "2026 Dinesh Allimuthu <https://github.com/dinesh-ad/ui-designs>",
+  "2026 Lucide Icons and Contributors",
+]
+SPDX-License-Identifier = "MIT AND ISC"
 
 # The commit policy checker and its tests, copied byte for byte (tests/test_vendored.py).
 [[annotations]]

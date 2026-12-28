@@ -1,28 +1,50 @@
-# UI designs
+<a href="https://dinesh-ad.github.io/ui-designs/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg">
+    <img src="docs/images/banner-light.svg" alt="UI designs. Look. Copy. Make it yours." width="100%">
+  </picture>
+</a>
 
-A small collection of interface designs, live and side by side in the
-[gallery](https://dinesh-ad.github.io/ui-designs/). Each one is a single HTML file with its style and script inside:
-look at it, copy the code, and change it by hand. There is nothing to install.
+<p align="center">
+  Small, polished interface designs. Each one is a single HTML file, in dark and light, with nothing to install.
+</p>
 
-[![CI](https://github.com/dinesh-ad/ui-designs/actions/workflows/ci.yml/badge.svg)](https://github.com/dinesh-ad/ui-designs/actions/workflows/ci.yml)
-[![Publish](https://github.com/dinesh-ad/ui-designs/actions/workflows/publish.yml/badge.svg)](https://github.com/dinesh-ad/ui-designs/actions/workflows/publish.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dinesh-ad/ui-designs/badge)](https://scorecard.dev/viewer/?uri=github.com/dinesh-ad/ui-designs)
+<p align="center">
+  <a href="https://dinesh-ad.github.io/ui-designs/"><b>Open the gallery</b></a>
+  &nbsp;·&nbsp; <a href="docs/use-a-design.md">Use one in Astro or React</a>
+  &nbsp;·&nbsp; <a href="https://github.com/dinesh-ad/ui-designs/issues/new/choose">Send an idea</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/dinesh-ad/ui-designs/actions/workflows/ci.yml"><img src="https://github.com/dinesh-ad/ui-designs/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/dinesh-ad/ui-designs/actions/workflows/publish.yml"><img src="https://github.com/dinesh-ad/ui-designs/actions/workflows/publish.yml/badge.svg" alt="Publish"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/dinesh-ad/ui-designs"><img src="https://api.scorecard.dev/projects/github.com/dinesh-ad/ui-designs/badge" alt="OpenSSF Scorecard"></a>
+</p>
 
 ```mermaid
 flowchart LR
-  design["A design<br>one HTML file"] --> test["The test<br>opens every design"] --> gallery["The gallery<br>shows them side by side"]
-  gallery -->|copy by hand| project["Your project"]
+  design(["A design<br>one HTML file"]) --> test(["The test<br>opens every design"]) --> gallery(["The gallery<br>side by side"]) -->|copy by hand| project(["Your project"])
+  classDef mint fill:#8eeccd,stroke:#8eeccd,color:#14253a
+  classDef sky fill:#8fd0ff,stroke:#8fd0ff,color:#14253a
+  classDef lilac fill:#c0bbff,stroke:#c0bbff,color:#14253a
+  class design mint
+  class test,gallery sky
+  class project lilac
 ```
 
 **On your computer:** open any file in [`designs/`](designs) with a double click. For the gallery, with Node 24: run
-`corepack pnpm start`, then open http://localhost:4173.
+`corepack pnpm start`, then open http://localhost:4173. To add a design, read [CONTRIBUTING.md](CONTRIBUTING.md); the
+reasons behind this repository are in [docs/decisions](docs/decisions).
 
-- [Use a design in a project](docs/use-a-design.md), with Astro or React
-- [Add a design](CONTRIBUTING.md), or send an [idea](https://github.com/dinesh-ad/ui-designs/issues/new/choose)
-- [Why things are as they are](docs/decisions)
+## Licence and credit
 
-## Licence
+Free for any project, commercial ones too, under the [MIT licence](LICENSE). It asks one thing: **keep the comment at the top of
+a design**, which names the author and the licence. The tab bars' icons are from
+[Lucide](https://github.com/lucide-icons/lucide), under [ISC](LICENSES/ISC.txt), and [REUSE.toml](REUSE.toml) names the
+licences of the few copied scripts.
 
-[MIT](LICENSE). **When you copy a design, keep the comment at its top:** it holds the copyright and licence notice, which
-the licence asks you to keep. The tab bars' icons are from [Lucide](https://github.com/lucide-icons/lucide), under
-[ISC](LICENSES/ISC.txt). A few check scripts are copied from other projects; [REUSE.toml](REUSE.toml) names their licences.
+A credit that people can see is not required, but it is very welcome:
+
+```md
+Design from [UI designs](https://dinesh-ad.github.io/ui-designs/) by Dinesh Allimuthu
+```

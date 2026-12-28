@@ -29,7 +29,7 @@ Description: One or two sentences on what is special about it.
 Tags: glass, sliding
 Schemes: light, dark
 Inspiration: where the idea comes from, or: none
-SPDX-FileCopyrightText: 2026 Dinesh Allimuthu
+SPDX-FileCopyrightText: 2026 Dinesh Allimuthu <https://github.com/dinesh-ad/ui-designs>
 SPDX-License-Identifier: MIT
 -->
 ```
@@ -52,7 +52,7 @@ kind and the address come from the file's place, so the comment does not repeat 
 | The main colours stand first in the root's rule: `--text`, `--bar`, `--edge`, `--shadow`, `--accent-from`, `--accent`, `--accent-to`, `--mark`, `--on-accent` and, for the magnifier, `--lens`, each only where it is used | Fitting it to a project takes minutes |
 | The script is one function, `start(root)`, which returns a function that stops everything it started; the last line calls it for every element with the class | Two on one page both work, and React starts, stops and starts again |
 | `aria-current` says which tab is chosen, and the design follows it, also when no tab has it | A project moves it from the page's address |
-| A picture is put inside the file and kept small, and no image file is committed; a file is at most 200 KB * | One file is the whole design, and git keeps every old version for ever |
+| A picture is put inside the file and kept small, and no image file is committed for a design (the gallery and the README have their own); a file is at most 200 KB * | One file is the whole design, and git keeps every old version for ever |
 
 ### Colours
 
@@ -119,6 +119,9 @@ CI does not have the list.
 The checks to pass are `Gate summary`, `Secret scan / Full history`, `Local links`, `dependency-age`, `Analyze (actions)`
 and `Analyze (javascript-typescript)`. The commit policy, in `Repository checks`, reads the repository variable
 `ALLOWED_COMMIT_IDENTITIES`. Firefox and WebKit run every Monday and by hand (`Other browsers weekly`), and block nothing.
+
+What is set on GitHub, and what must never cost money, is in
+[docs/repository-settings.md](docs/repository-settings.md).
 
 A merge to `main` publishes the gallery and the designs to https://dinesh-ad.github.io/ui-designs/ through the
 protected environment `github-pages`. Every published file has build provenance and an SBOM attestation:
