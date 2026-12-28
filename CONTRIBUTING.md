@@ -14,6 +14,8 @@ what is specific here. Pull requests come from collaborators only; ideas are wel
 4. Run `corepack pnpm run check` and `corepack pnpm test`. The design needs no test of its own.
 5. Go through "What the test cannot judge", then commit.
 
+A kind that is higher than the gallery's 15rem gets its own height in `gallery/site/gallery.css`, as `panel` has.
+
 An idea may come from anywhere. The code, pictures, logos and text are our own, or have a licence that allows the use;
 the comment then names the holder and the licence too, and its text goes into `LICENSES/`.
 
@@ -49,20 +51,21 @@ kind and the address come from the file's place, so the comment does not repeat 
 | Every selector in the design's style begins with `.<name>`, and every class inside with `<name>-` * | A project often has its own `.copy` or `.dot`, and its own look for `*` and `body` |
 | `@property` names begin with `--<name>-`, `@keyframes` names with `<name>` * | Both count for the whole page |
 | The root has its own font, text colour and `width: fit-content` | It takes nothing from the page, and does not stretch across it |
-| The main colours stand first in the root's rule: `--text`, `--bar`, `--edge`, `--shadow`, `--accent-from`, `--accent`, `--accent-to`, `--mark`, `--on-accent` and, for the magnifier, `--lens`, each only where it is used | Fitting it to a project takes minutes |
+| The main colours stand first in the root's rule: `--text`, `--soft` (quieter words), `--bar`, `--edge`, `--shadow`, `--accent-from`, `--accent`, `--accent-to`, `--mark`, `--on-accent` and, for the magnifier, `--lens`, each only where it is used | Fitting it to a project takes minutes |
 | The script is one function, `start(root)`, which returns a function that stops everything it started; the last line calls it for every element with the class | Two on one page both work, and React starts, stops and starts again |
-| `aria-current` says which tab is chosen, and the design follows it, also when no tab has it | A project moves it from the page's address |
+| `aria-current` says which tab or row is chosen, and the design follows it, also when none has it | A project sets it, for tabs from the page's address |
 | Movement stands in `@media (prefers-reduced-motion: no-preference)`, and there is no `!important` | Whoever asks for less movement gets none, and a project can still change every rule |
 | A picture is put inside the file and kept small, and no image file is committed for a design (the gallery and the README have their own); a file is at most 200 KB * | One file is the whole design, and git keeps every old version for ever |
 
 ### Colours
 
 There are two pastel families. All designs of one kind use the same one, so that people compare the designs and not the
-colours: `tab-bar` uses Sky, the next kind Meadow. If the colour is the idea of a design, it keeps its own.
+colours: `tab-bar` uses Sky, `panel` uses Meadow. If the colour is the idea of a design, it keeps its own.
 
 | Name | Sky | Meadow |
 |---|---|---|
 | `--text` | `light-dark(#14253a, #fff)` | `light-dark(#14302a, #fff)` |
+| `--soft` | not used yet | `light-dark(#2b463e, #dbeae4)` |
 | `--bar` | `light-dark(#ffffffb3, #1b2f47cc)` | `light-dark(#ffffffb3, #1b3b38cc)` |
 | `--edge` | `light-dark(#ffffffe6, #ffffff38)` | `light-dark(#ffffffe6, #ffffff38)` |
 | `--shadow` | `light-dark(#14253a59, #000a)` | `light-dark(#14302a59, #000a)` |
@@ -74,7 +77,7 @@ colours: `tab-bar` uses Sky, the next kind Meadow. If the colour is the idea of 
 | `--on-accent` | `#14253a` | `#14302a` |
 | page behind | `light-dark(#eaf4fd, #0f1c2c)` | `light-dark(#eefaf3, #0e2322)` |
 
-A design may make its own `--bar` denser, as `notch-dock` does.
+A design may make its own `--bar` denser, as `notch-dock` and the panels do: small words stand on them.
 
 - Dark words stand on a pastel, never white ones.
 - A thin mark on a light page uses `--mark`, because a pastel on white is too pale (WCAG 1.4.11 asks for 3:1).

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frosted glass</title>
+<!--
+Name: Frosted glass
+Description: A calm pane of thick glass. A pastel mark flows to the chosen row, the front edge first.
+Tags: glass, list, sliding, stretch
+Schemes: light, dark
+Inspiration: none
+SPDX-FileCopyrightText: 2026 Dinesh Allimuthu <https://github.com/dinesh-ad/ui-designs>
+SPDX-FileCopyrightText: 2026 Lucide Icons and Contributors
+SPDX-License-Identifier: MIT AND ISC
+-->
+<style data-preview>
+/* Set in words and not as "light dark", because light-dark() in a frame has an open fault in Safari (WebKit bug 316680). */
+:root { color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }
+/* Shapes with a sharp edge, half behind the pane, so that one sees what the glass does. */
+body {
+  margin: 0; min-height: 100vh; display: grid; place-items: center;
+  background:
+    radial-gradient(circle at calc(50% - 170px) calc(50% - 96px), light-dark(#fbe694, #b9a24a) 74px, transparent 75px),
+    radial-gradient(circle at calc(50% + 176px) calc(50% + 70px), light-dark(#8adfe6, #2f8f98) 92px, transparent 93px),
+    radial-gradient(circle at calc(50% - 120px) calc(50% + 150px), light-dark(#9fe6b8, #3c9464) 46px, transparent 47px),
+    light-dark(#eefaf3, #0e2322);
+}
+</style>
+<style>
+@property --frosted-glass-t { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --frosted-glass-b { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.frosted-glass, .frosted-glass * { box-sizing: border-box; margin: 0; }
+.frosted-glass {
+  --text: light-dark(#14302a, #fff);
+  --soft: light-dark(#2b463e, #dbeae4);
+  --bar: light-dark(#ffffffc7, #163330e0);
+  --edge: light-dark(#ffffffe6, #ffffff38);
+  --shadow: light-dark(#14302a59, #000a);
+  --accent-from: #fbe694;
+  --accent: #9fe6b8;
+  --accent-to: #8adfe6;
+  --mark: light-dark(#1b7a58, #9fe6b8);
+  --on-accent: #14302a;
+  width: fit-content; font: 500 15px/1.3 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--text);
+  position: relative; isolation: isolate; padding: 10px; border: 1px solid var(--edge); border-radius: 30px;
+  background: var(--bar);
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: inset 0 1.5px 0 light-dark(#fff, #ffffff40), 0 32px 60px -28px var(--shadow);
+}
+.frosted-glass h2 { padding: 10px 12px 0; font: inherit; font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
+.frosted-glass p { padding: 2px 12px 12px; }
+.frosted-glass-soft { font-size: 13px; color: var(--soft); }
+.frosted-glass ul { --frosted-glass-first: .34s cubic-bezier(.3, .7, .2, 1); --frosted-glass-last: .5s cubic-bezier(.55, .05, .2, 1); position: relative; padding: 0; list-style: none; }
+.frosted-glass button {
+  all: unset; box-sizing: border-box; position: relative; cursor: pointer;
+  display: grid; grid-template-columns: 38px 1fr auto; align-items: center; column-gap: 12px;
+  width: min(20rem, 100vw - 3.5rem); min-height: 56px; padding: 9px 14px 9px 9px; border-radius: 19px;
+}
+.frosted-glass button strong { display: block; font-weight: 600; }
+.frosted-glass time { font-variant-numeric: tabular-nums; }
+.frosted-glass-icon { display: grid; place-items: center; height: 38px; border-radius: 10px; background: light-dark(#14302a12, #ffffff1a); }
+/* The mark on the chosen row. With no chosen row there is none. */
+.frosted-glass ul:has([aria-current])::before { content: ""; position: absolute; inset: var(--frosted-glass-t) 0 var(--frosted-glass-b); border-radius: 19px; }
+@media (hover: hover) { .frosted-glass button:not([aria-current]):hover { background: light-dark(#14302a0a, #ffffff0d); } }
+
+/* Frosted glass: the mark lies under the words of the chosen row. */
+.frosted-glass { background: linear-gradient(180deg, light-dark(#ffffff80, #ffffff12), #fff0 45%), var(--bar); }
+.frosted-glass ul:has([aria-current])::before {
+  background: linear-gradient(180deg, #ffffff80, #fff0 55%), linear-gradient(110deg, var(--accent-from), var(--accent) 45% 60%, var(--accent-to));
+  box-shadow: inset 0 1.5px 0 #fffc, 0 0 0 1px light-dark(color-mix(in srgb, var(--mark) 55%, var(--accent)), transparent), 0 10px 24px -10px color-mix(in srgb, var(--accent) 90%, transparent);
+}
+.frosted-glass [aria-current], .frosted-glass [aria-current] .frosted-glass-soft { color: var(--on-accent); }
+
+.frosted-glass button:focus-visible { outline: 3px solid var(--mark); outline-offset: -1px; }
+/* Only for people who have not asked for less movement. The edge in front leaves first. The one behind never overshoots,
+   or the mark would shrink to nothing. */
+@media (prefers-reduced-motion: no-preference) {
+  .frosted-glass ul { transition: --frosted-glass-t var(--frosted-glass-last), --frosted-glass-b var(--frosted-glass-last); }
+  .frosted-glass ul[data-way="down"] { transition: --frosted-glass-b var(--frosted-glass-first), --frosted-glass-t var(--frosted-glass-last); }
+  .frosted-glass ul[data-way="up"] { transition: --frosted-glass-t var(--frosted-glass-first), --frosted-glass-b var(--frosted-glass-last); }
+  /* The words of the row that is left change late, when the mark is gone; those of the new one at once. */
+  .frosted-glass button, .frosted-glass button .frosted-glass-soft { transition: color .15s .22s; }
+  .frosted-glass [aria-current], .frosted-glass [aria-current] .frosted-glass-soft { transition: color .15s .06s; }
+}
+/* Whoever asks for less transparency or more contrast gets a solid pane. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .frosted-glass { --bar: light-dark(#fff, #14302e); --edge: var(--soft); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (forced-colors: active) { .frosted-glass ul:has([aria-current])::before { border: 2px solid Highlight; } }
+</style>
+</head>
+<body>
+  <section class="frosted-glass" aria-label="Weekend trip">
+    <h2>Weekend trip</h2>
+    <p class="frosted-glass-soft">Saturday, three things to do</p>
+    <ul>
+      <li><button type="button" aria-current="true"><span class="frosted-glass-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/></svg></span><span><strong>Train</strong><span class="frosted-glass-soft">Platform 4</span></span><time class="frosted-glass-soft">09:24</time></button></li>
+      <li><button type="button"><span class="frosted-glass-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/></svg></span><span><strong>Hotel</strong><span class="frosted-glass-soft">Two nights</span></span><time class="frosted-glass-soft">15:00</time></button></li>
+      <li><button type="button"><span class="frosted-glass-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/></svg></span><span><strong>Dinner</strong><span class="frosted-glass-soft">Table for four</span></span><time class="frosted-glass-soft">19:30</time></button></li>
+    </ul>
+  </section>
+<script type="module">
+// Follows aria-current, whoever moves it, and gives CSS the top (--frosted-glass-t) and the bottom (--frosted-glass-b) of the chosen row.
+// Returns a function that stops all of it.
+function start(root) {
+  const list = root.querySelector("ul");
+  const rows = [...list.querySelectorAll("button")];
+  const isChosen = (row) => row.hasAttribute("aria-current");
+  let at = rows.findIndex(isChosen); // -1: no row is chosen
+  let byKey = false;
+  let frame = 0;
+
+  function place() {
+    if (at < 0) return;
+    const { offsetTop: top, offsetHeight: height } = rows[at].parentElement;
+    list.style.setProperty("--frosted-glass-t", `${top}px`);
+    list.style.setProperty("--frosted-glass-b", `${list.clientHeight - top - height}px`);
+  }
+
+  // The place without a movement: at the start, after a key, and from no row to a row or back.
+  function appear() {
+    cancelAnimationFrame(frame);
+    root.style.transition = list.style.transition = "none";
+    place();
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => { root.style.transition = list.style.transition = ""; });
+    });
+  }
+
+  function follow() {
+    const next = rows.findIndex(isChosen);
+    if (next === at) return;
+    const from = at;
+    at = next;
+    if (from < 0 || at < 0 || byKey) return appear();
+    list.dataset.way = at > from ? "down" : "up";
+    place();
+  }
+
+  function press(event) {
+    const row = event.target.closest("button");
+    if (!rows.includes(row) || isChosen(row)) return;
+    byKey = event.detail === 0; // a press of a key shows its result at once
+    for (const other of rows) other.removeAttribute("aria-current");
+    row.setAttribute("aria-current", "true");
+  }
+
+  const size = new ResizeObserver(place);
+  const watch = new MutationObserver(() => { follow(); byKey = false; });
+  list.addEventListener("click", press);
+  size.observe(list);
+  watch.observe(list, { subtree: true, attributeFilter: ["aria-current"] });
+  appear();
+
+  return () => {
+    list.removeEventListener("click", press);
+    size.disconnect();
+    watch.disconnect();
+    cancelAnimationFrame(frame);
+    root.style.transition = list.style.transition = "";
+  };
+}
+for (const root of document.querySelectorAll(".frosted-glass")) start(root);
+</script>
+</body>
+</html>
