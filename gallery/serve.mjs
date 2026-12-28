@@ -32,3 +32,8 @@ export async function serve(folder, { port = 0, headers = {} } = {}) {
   });
   return { server, origin: `http://localhost:${server.address().port}` };
 }
+
+if (import.meta.main) {
+  const { origin } = await serve(process.argv[2], { port: 4173 });
+  process.stdout.write(`The gallery is at ${origin}\n`);
+}
