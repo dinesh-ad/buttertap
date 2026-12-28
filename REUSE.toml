@@ -5,3 +5,15 @@ version = 1
 path = "**"
 SPDX-FileCopyrightText = "2026 Dinesh Allimuthu"
 SPDX-License-Identifier = "MIT"
+
+# The commit policy checker and its tests, copied byte for byte (tests/test_vendored.py).
+[[annotations]]
+path = [".github/scripts/commit_policy.py", ".github/scripts/test_commit_policy.py"]
+SPDX-FileCopyrightText = "2026 Vercroft"
+SPDX-License-Identifier = "FSL-1.1-MIT"
+
+# The suppressions check, copied byte for byte (tests/test_vendored.py).
+[[annotations]]
+path = ".github/scripts/check-suppressions.sh"
+SPDX-FileCopyrightText = "2026 Vercroft contributors"
+SPDX-License-Identifier = "MIT"

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <title>UI designs</title>
+    <meta name="description" content="A small collection of interface designs, live and side by side. Copy the code of the one you like.">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="gallery.css">
+    <script type="module" src="gallery.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="home" href="./">UI designs</a>
+      <nav aria-label="Kinds"></nav>
+      <fieldset class="schemes" aria-label="Show designs in">
+        <button type="button" value="light" aria-pressed="false">Light</button>
+        <button type="button" value="dark" aria-pressed="false">Dark</button>
+      </fieldset>
+    </header>
+    <main>
+      <noscript><p>The gallery needs JavaScript. Every design is also a plain file in the repository.</p></noscript>
+    </main>
+    <footer tabindex="-1">
+      <p>When you copy a design, keep the comment at its top: it holds the licence notice. <a href="https://github.com/dinesh-ad/ui-designs">Source and licences</a></p>
+    </footer>
+    <p class="unseen" role="status"></p>
+  </body>
+</html>

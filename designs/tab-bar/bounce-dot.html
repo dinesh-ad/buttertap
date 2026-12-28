@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bounce dot</title>
+<!--
+Name: Bounce dot
+Description: A small dot hops to the chosen tab and lands with a squash.
+Tags: glass, bouncing, dot, icons and labels
+Schemes: light, dark
+Inspiration: tab bar ideas by @uiximran
+SPDX-FileCopyrightText: 2026 Dinesh Allimuthu
+SPDX-FileCopyrightText: 2026 Lucide Icons and Contributors
+SPDX-License-Identifier: MIT AND ISC
+-->
+<style data-preview>
+/* Set in words and not as "light dark", because light-dark() in a frame has an open fault in Safari (WebKit bug 316680). */
+:root { color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }
+body {
+  margin: 0; min-height: 100vh; display: grid; place-items: center;
+  background:
+    radial-gradient(50% 70% at 0 0, light-dark(#8eeccdb3, #8eeccd59), transparent 70%),
+    radial-gradient(50% 70% at 100% 20%, light-dark(#c0bbffb3, #c0bbff59), transparent 70%), light-dark(#eaf4fd, #0f1c2c);
+}
+</style>
+<style>
+@property --bounce-dot-l { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --bounce-dot-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --bounce-dot-x { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.bounce-dot, .bounce-dot * { box-sizing: border-box; }
+.bounce-dot {
+  --text: light-dark(#14253a, #fff);
+  --bar: light-dark(#ffffffb3, #1b2f47cc);
+  --edge: light-dark(#ffffffe6, #ffffff38);
+  --shadow: light-dark(#14253a59, #000a);
+  --accent: #8fd0ff;
+  --mark: light-dark(#2272ab, #8fd0ff);
+  width: fit-content; font: 500 15px/1.2 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--text);
+  position: relative; isolation: isolate; display: flex; gap: 4px; padding: 8px; border-radius: 32px;
+  background: linear-gradient(180deg, #ffffff29, #fff0 46%), var(--bar);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--edge);
+  box-shadow: inset 0 1.5px 0 #ffffff80, 0 20px 44px -18px var(--shadow);
+}
+.bounce-dot button {
+  all: unset; box-sizing: border-box; position: relative; z-index: 1; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 23px;
+  transition: color .3s;
+}
+.bounce-dot button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.bounce-dot svg { flex: none; }
+@media (max-width: 560px) { .bounce-dot button { flex-direction: column; justify-content: center; gap: 4px; height: 58px; padding: 0 12px; font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .bounce-dot, .bounce-dot *, .bounce-dot *::before, .bounce-dot *::after { transition: none !important; animation: none !important; } }
+
+/* Bounce dot */
+.bounce-dot { transition: --bounce-dot-x .5s cubic-bezier(.45, .1, .4, 1); padding-bottom: 14px; }
+.bounce-dot-dot { position: absolute; bottom: 7px; left: calc(var(--bounce-dot-x) - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--mark); box-shadow: 0 0 10px var(--accent); transform-origin: 50% 100%; }
+.bounce-dot button { opacity: .72; transition: opacity .3s; }
+.bounce-dot [aria-current] { opacity: 1; }
+/* With no chosen tab there is no dot. */
+.bounce-dot:not(:has(> [aria-current])) .bounce-dot-dot { display: none; }
+</style>
+</head>
+<body>
+  <nav class="bounce-dot" aria-label="Pages">
+    <span class="bounce-dot-dot"></span>
+    <button type="button" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"/><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"/></svg><span>Files</span></button>
+    <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><span>Alerts</span></button>
+    <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg><span>Money</span></button>
+    <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg><span>Fitness</span></button>
+  </nav>
+<script type="module">
+// Follows aria-current, whoever moves it. Measures the chosen tab, and gives CSS its left edge
+// (--bounce-dot-l), its right edge from the right (--bounce-dot-r) and its middle (--bounce-dot-x).
+// Returns a function that stops all of it.
+function start(root) {
+  const tabs = [...root.querySelectorAll("button")];
+  const isChosen = (tab) => tab.hasAttribute("aria-current");
+  let at = tabs.findIndex(isChosen); // -1: the page belongs to no tab
+  let frame = 0;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const dot = root.querySelector(".bounce-dot-dot");
+  let movement;
+
+  function place() {
+    if (at < 0) return;
+    const { offsetLeft: left, offsetWidth: width } = tabs[at];
+    root.style.setProperty("--bounce-dot-l", `${left}px`);
+    root.style.setProperty("--bounce-dot-r", `${root.clientWidth - left - width}px`);
+    root.style.setProperty("--bounce-dot-x", `${left + width / 2}px`);
+  }
+
+  // The place without a movement: at the start, and from no tab to a tab or back.
+  function appear() {
+    cancelAnimationFrame(frame);
+    root.style.transition = "none";
+    place();
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => { root.style.transition = ""; });
+    });
+  }
+
+  function follow() {
+    const next = tabs.findIndex(isChosen);
+    if (next === at) return;
+    const from = at;
+    at = next;
+    if (from < 0 || at < 0) return appear();
+    root.dataset.way = at > from ? "on" : "back";
+    place();
+    if (!calm.matches) moved(Math.min(Math.abs(at - from), 3));
+  }
+
+  function press(event) {
+    const tab = event.target.closest("button");
+    if (!tabs.includes(tab) || isChosen(tab)) return;
+    for (const other of tabs) other.removeAttribute("aria-current");
+    tab.setAttribute("aria-current", "page");
+  }
+
+  function moved(far) {
+    const high = 18 + far * 10;
+    movement = dot.animate(
+      [{ translate: "0 0", scale: "1.3 .7", easing: "ease-out" }, { translate: `0 -${high}px`, scale: ".9 1.15", offset: 0.4, easing: "ease-in" }, { translate: "0 0", scale: "1.6 .5", offset: 0.75 }, { translate: "0 -5px", scale: "1 1", offset: 0.88 }, { translate: "0 0", scale: "1 1" }],
+      { duration: 640 },
+    );
+  }
+
+  const size = new ResizeObserver(place);
+  const watch = new MutationObserver(follow);
+  root.addEventListener("click", press);
+  size.observe(root);
+  watch.observe(root, { subtree: true, attributeFilter: ["aria-current"] });
+  appear();
+
+  return () => {
+    root.removeEventListener("click", press);
+    size.disconnect();
+    watch.disconnect();
+    cancelAnimationFrame(frame);
+    root.style.transition = "";
+    movement?.cancel();
+  };
+}
+for (const root of document.querySelectorAll(".bounce-dot")) start(root);
+</script>
+</body>
+</html>
