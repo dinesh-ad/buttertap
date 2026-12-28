@@ -63,12 +63,17 @@ colours: `tab-bar` uses Sky, the next kind Meadow. If the colour is the idea of 
 |---|---|---|
 | `--text` | `light-dark(#14253a, #fff)` | `light-dark(#14302a, #fff)` |
 | `--bar` | `light-dark(#ffffffb3, #1b2f47cc)` | `light-dark(#ffffffb3, #1b3b38cc)` |
+| `--edge` | `light-dark(#ffffffe6, #ffffff38)` | `light-dark(#ffffffe6, #ffffff38)` |
+| `--shadow` | `light-dark(#14253a59, #000a)` | `light-dark(#14302a59, #000a)` |
+| `--lens` | `light-dark(#bfe2ff, #29567f)` | `light-dark(#c4f0d3, #1f5f52)` |
 | `--accent-from` | `#8eeccd` (mint) | `#fbe694` (butter) |
 | `--accent` | `#8fd0ff` (sky) | `#9fe6b8` (mint) |
 | `--accent-to` | `#c0bbff` (lilac) | `#8adfe6` (aqua) |
 | `--mark` | `light-dark(#2272ab, #8fd0ff)` | `light-dark(#1b7a58, #9fe6b8)` |
 | `--on-accent` | `#14253a` | `#14302a` |
 | page behind | `light-dark(#eaf4fd, #0f1c2c)` | `light-dark(#eefaf3, #0e2322)` |
+
+A design may make its own `--bar` denser, as `notch-dock` does.
 
 - Dark words stand on a pastel, never white ones.
 - A thin mark on a light page uses `--mark`, because a pastel on white is too pale (WCAG 1.4.11 asks for 3:1).
