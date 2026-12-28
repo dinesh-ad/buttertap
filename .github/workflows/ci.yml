@@ -1,0 +1,168 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Runs every hook in .pre-commit-config.yaml that has the manual stage; a new small check is a new hook there. A
+  # check that reads the pull request, not the files, is a step after the hooks. The tools come from uv.lock.
+  repository-checks:
+    name: Repository checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit policy reads every commit of the pull request.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - name: Install libmagic, which reuse needs
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libmagic1t64
+      # gitleaks scans staged changes, and CI has none; the Secret scan check scans the full history.
+      - name: Run every hook
+        env:
+          SKIP: gitleaks
+        run: uv run --locked pre-commit run --all-files --hook-stage manual --show-diff-on-failure
+      # The approved people are listed in the repository variable ALLOWED_COMMIT_IDENTITIES.
+      - name: Check the commits, the title and the description
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          ALLOWED_COMMIT_IDENTITIES: ${{ vars.ALLOWED_COMMIT_IDENTITIES }}
+        run: uv run --locked python -B .github/scripts/commit_policy.py
+
+  python:
+    name: Python
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      # uv installs the Python that .python-version names.
+      - name: Install
+        run: uv sync --locked
+      - name: Format
+        run: uv run --locked ruff format --check
+      - name: Lint
+        run: uv run --locked ruff check
+      - name: Types
+        run: uv run --locked mypy
+      - name: Tests
+        run: uv run --locked pytest
+
+  # Biome, then every design and the gallery in a browser (tests/designs.test.mjs, tests/gallery.test.mjs). Chrome is
+  # the runner's own, through playwright-core, with no browser download.
+  gallery:
+    name: Gallery
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      # corepack runs the pnpm that package.json names and checks its sha512.
+      - name: Install
+        run: corepack pnpm install --frozen-lockfile
+      - name: Format and lint
+        run: corepack pnpm run check
+      - name: Every design and the gallery in Chrome
+        run: corepack pnpm test
+
+  # Known vulnerabilities in the locked dependencies (OSV-Scanner, tests/test_osv_scanner_workflow.py). A pull request
+  # is scanned only when it changes a lockfile, its exceptions (osv-scanner.toml) or an OSV workflow, since the scan fails
+  # on every known advisory, not only on new ones; a push to main scans everything, and osv-scanner-weekly.yml scans each
+  # week. Google's scanner image is pinned by digest, read-only, with no SARIF upload: a finding fails the job, and its
+  # log lists it.
+  osv-scanner:
+    name: OSV-Scanner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # A pull request's checkout is GitHub's merge commit, whose first parent is the base branch, so HEAD^1..HEAD is
+      # the pull request's own change; fetch-depth 2 fetches that parent.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: What this pull request changes
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            lockfiles=true
+            echo "Not a pull request ($EVENT): every lockfile is scanned."
+          else
+            changed=$(git diff --name-only HEAD^1 HEAD)
+            lockfiles=false
+            if printf '%s\n' "$changed" | grep -qE '(^|/)(uv\.lock|pnpm-lock\.yaml|osv-scanner\.toml)$|^\.github/workflows/(ci|osv-scanner-weekly)\.yml$'; then
+              lockfiles=true
+            fi
+            echo "A lockfile, its exceptions or an OSV workflow changed: $lockfiles."
+          fi
+          echo "lockfiles=$lockfiles" >> "$GITHUB_OUTPUT"
+      - name: Known vulnerabilities in the locked dependencies
+        if: steps.scope.outputs.lockfiles == 'true'
+        uses: docker://ghcr.io/google/osv-scanner-action@sha256:3fa25659351c9a5527b30d73b6f3c2ee0bcac106d6220948211d87379d08f243 # v2.7.1
+        with:
+          args: --lockfile=uv.lock --lockfile=pnpm-lock.yaml
+
+  # The one CI check that decides for this file. `if: always()` so a failed job cannot skip it; it fails unless every
+  # job it needs passed or was skipped. tests/test_gate_summary.py fails when a job in this file is missing from
+  # `needs`, when the verdict accepts a failure, or when another job gets an `if:`.
+  gate-summary:
+    name: Gate summary
+    if: always()
+    needs: [repository-checks, python, gallery, osv-scanner]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every needed job to have passed or been skipped
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          results = {job: need["result"] for job, need in json.loads(os.environ["NEEDS_JSON"]).items()}
+          for job, result in sorted(results.items()):
+              print(f"{job}: {result}")
+          bad = sorted(f"{job}={result}" for job, result in results.items() if result not in ("success", "skipped"))
+          if not results or bad:
+              sys.exit("not every needed job passed or was skipped: " + (", ".join(bad) or "no jobs"))
+          PY
