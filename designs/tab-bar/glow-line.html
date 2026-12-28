@@ -10,7 +10,7 @@ Description: A thin bright line under the chosen tab, with a soft light above it
 Tags: glass, sliding, underline, icons and labels
 Schemes: light, dark
 Inspiration: tab bar ideas by @uiximran
-SPDX-FileCopyrightText: 2026 Dinesh Allimuthu <https://github.com/dinesh-ad/ui-designs>
+SPDX-FileCopyrightText: 2026 Dinesh Allimuthu <https://github.com/dinesh-ad/buttertap>
 SPDX-FileCopyrightText: 2026 Lucide Icons and Contributors
 SPDX-License-Identifier: MIT AND ISC
 -->
@@ -53,12 +53,17 @@ body {
 
 /* Glow line */
 .glow-line { overflow: hidden; }
-.glow-line-line { position: absolute; bottom: 0; height: 3px; left: calc(var(--glow-line-l) + 16px); right: calc(var(--glow-line-r) + 16px); border-radius: 3px 3px 0 0; background: var(--mark); box-shadow: 0 0 14px 2px var(--accent); }
-.glow-line-line::before { content: ""; position: absolute; z-index: -1; inset: -46px -14px 0; background: radial-gradient(50% 100% at 50% 100% in srgb, color-mix(in srgb, var(--accent) 60%, transparent), transparent); }
+/* Until the script has placed the mark (data-placed), the chosen tab carries it, so that the first picture is right too. */
+.glow-line:not([data-placed]) [aria-current]::after { content: ""; bottom: -8px; left: 16px; right: 16px; }
+.glow-line-line { bottom: 0; left: calc(var(--glow-line-l) + 16px); right: calc(var(--glow-line-r) + 16px); }
+.glow-line-line, .glow-line:not([data-placed]) [aria-current]::after { position: absolute; height: 3px; border-radius: 3px 3px 0 0; background: var(--mark); box-shadow: 0 0 14px 2px var(--accent); }
+.glow-line-line::before { inset: -46px -14px 0; }
+.glow-line:not([data-placed]) [aria-current]::before { inset: auto 2px -8px; height: 49px; }
+.glow-line-line::before, .glow-line:not([data-placed]) [aria-current]::before { content: ""; position: absolute; z-index: -1; background: radial-gradient(50% 100% at 50% 100% in srgb, color-mix(in srgb, var(--accent) 60%, transparent), transparent); }
 .glow-line button { opacity: .72; }
 .glow-line [aria-current] { opacity: 1; }
 /* With no chosen tab there is no line. */
-.glow-line:not(:has(> [aria-current])) .glow-line-line { display: none; }
+.glow-line:not([data-placed]) .glow-line-line, .glow-line:not(:has(> [aria-current])) .glow-line-line { display: none; }
 .glow-line button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 /* Only for people who have not asked for less movement. */
 @media (prefers-reduced-motion: no-preference) {
@@ -92,6 +97,7 @@ function start(root) {
     root.style.setProperty("--glow-line-l", `${left}px`);
     root.style.setProperty("--glow-line-r", `${root.clientWidth - left - width}px`);
     root.style.setProperty("--glow-line-x", `${left + width / 2}px`);
+    root.dataset.placed = "";
   }
 
   // The place without a movement: at the start, and from no tab to a tab or back.

@@ -10,7 +10,7 @@ Description: A calm pane of thick glass. A pastel mark flows to the chosen row, 
 Tags: glass, list, sliding, stretch
 Schemes: light, dark
 Inspiration: none
-SPDX-FileCopyrightText: 2026 Dinesh Allimuthu <https://github.com/dinesh-ad/ui-designs>
+SPDX-FileCopyrightText: 2026 Dinesh Allimuthu <https://github.com/dinesh-ad/buttertap>
 SPDX-FileCopyrightText: 2026 Lucide Icons and Contributors
 SPDX-License-Identifier: MIT AND ISC
 -->
@@ -62,16 +62,17 @@ body {
 .frosted-glass time { font-variant-numeric: tabular-nums; }
 .frosted-glass-icon { display: grid; place-items: center; height: 38px; border-radius: 10px; background: light-dark(#14302a12, #ffffff1a); }
 /* The mark on the chosen row. With no chosen row there is none. */
-.frosted-glass ul:has([aria-current])::before { content: ""; position: absolute; inset: var(--frosted-glass-t) 0 var(--frosted-glass-b); border-radius: 19px; }
+.frosted-glass ul[data-placed]:has([aria-current])::before { content: ""; position: absolute; inset: var(--frosted-glass-t) 0 var(--frosted-glass-b); border-radius: 19px; }
 @media (hover: hover) { .frosted-glass button:not([aria-current]):hover { background: light-dark(#14302a0a, #ffffff0d); } }
 
 /* Frosted glass: the mark lies under the words of the chosen row. */
 .frosted-glass { background: linear-gradient(180deg, light-dark(#ffffff80, #ffffff12), #fff0 45%), var(--bar); }
-.frosted-glass ul:has([aria-current])::before {
+.frosted-glass [aria-current], .frosted-glass [aria-current] .frosted-glass-soft { color: var(--on-accent); }
+/* Until the script has placed the mark (data-placed), the chosen row carries it, so that the first picture is right too. */
+.frosted-glass ul[data-placed]:has([aria-current])::before, .frosted-glass ul:not([data-placed]) [aria-current] {
   background: linear-gradient(180deg, #ffffff80, #fff0 55%), linear-gradient(110deg, var(--accent-from), var(--accent) 45% 60%, var(--accent-to));
   box-shadow: inset 0 1.5px 0 #fffc, 0 0 0 1px light-dark(color-mix(in srgb, var(--mark) 70%, var(--accent)), transparent), 0 10px 24px -10px color-mix(in srgb, var(--accent) 90%, transparent);
 }
-.frosted-glass [aria-current], .frosted-glass [aria-current] .frosted-glass-soft { color: var(--on-accent); }
 
 .frosted-glass button:focus-visible { outline: 3px solid var(--mark); outline-offset: -1px; }
 /* Only for people who have not asked for less movement. The edge in front leaves first. The one behind never overshoots,
@@ -88,7 +89,7 @@ body {
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .frosted-glass { --bar: light-dark(#fff, #14302e); --edge: var(--soft); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
-@media (forced-colors: active) { .frosted-glass ul:has([aria-current])::before { border: 2px solid Highlight; } }
+@media (forced-colors: active) { .frosted-glass ul[data-placed]:has([aria-current])::before, .frosted-glass ul:not([data-placed]) [aria-current] { border: 2px solid Highlight; } }
 </style>
 </head>
 <body>
@@ -117,6 +118,7 @@ function start(root) {
     const { offsetTop: top, offsetHeight: height } = rows[at].parentElement;
     list.style.setProperty("--frosted-glass-t", `${top}px`);
     list.style.setProperty("--frosted-glass-b", `${list.clientHeight - top - height}px`);
+    list.dataset.placed = "";
   }
 
   // The place without a movement: at the start, after a key, and from no row to a row or back.

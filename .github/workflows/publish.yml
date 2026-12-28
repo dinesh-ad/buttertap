@@ -1,4 +1,4 @@
-# Build the gallery and publish it with the designs to https://dinesh-ad.github.io/ui-designs/ on every push to main.
+# Build the gallery and publish it with the designs to https://dinesh-ad.github.io/buttertap/ on every push to main.
 #
 # Three jobs, so the job that runs the repository's code never holds the right to sign or to publish:
 # - build: writes dist/ (the gallery and the designs, nothing else) and an SPDX SBOM of it, with read access only;
@@ -68,7 +68,7 @@ jobs:
           SOURCE_VERSION: ${{ github.sha }}
         run: |
           mkdir sbom
-          "$RUNNER_TEMP/bin/syft" scan dir:dist --source-name ui-designs --source-version "$SOURCE_VERSION" \
+          "$RUNNER_TEMP/bin/syft" scan dir:dist --source-name buttertap --source-version "$SOURCE_VERSION" \
             -o spdx-json=sbom/sbom.spdx.json -q
       # The artifact github-pages, one tar of dist/, which deploy-pages publishes.
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Final, NoReturn
 
 # The one place that names the list: the environment variable that replaces its path, and the path.
-LIST: Final = ("UI_DESIGNS_PRIVATE_NAMES", "~/.config/ui-designs/private-names.txt")
+LIST: Final = ("BUTTERTAP_PRIVATE_NAMES", "~/.config/buttertap/private-names.txt")
 MODES: Final = frozenset({"files", "message", "history"})
 # A push can send a branch that is not checked out: every branch and tag, and HEAD.
 HISTORY: Final = ("--branches", "--tags", "HEAD")

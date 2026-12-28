@@ -1,13 +1,13 @@
-/* A quiet, nearly white ground with a breath of the pastels at the top, so that the designs carry the colour. */
+/* A quiet, nearly white ground with a breath of butter and aqua at the top, so that the designs carry the colour. */
 :root {
   color-scheme: light dark;
-  --ground: light-dark(#f6f9fd, #0c1420);
-  --raised: light-dark(#fff, #152131);
-  --ink: light-dark(#14253a, #f1f6fc);
-  --soft: light-dark(#4b5c72, #aebdcf);
-  --line: light-dark(#dde6f0, #26364a);
-  --focus: light-dark(#1f6aa5, #8fd0ff);
-  --shadow: light-dark(#14253a1f, #0006);
+  --ground: light-dark(#f3fbf6, #0d1f1e);
+  --raised: light-dark(#fff, #15302d);
+  --ink: light-dark(#14302a, #f2faf6);
+  --soft: light-dark(#46605a, #b3cac1);
+  --line: light-dark(#d5e8de, #27453f);
+  --focus: light-dark(#1b7a58, #9fe6b8);
+  --shadow: light-dark(#14302a1f, #0006);
   --side: 1rem;
 }
 * {
@@ -16,8 +16,8 @@
 body {
   margin: 0;
   background:
-    radial-gradient(48rem 26rem at 0 0, light-dark(#8eeccd59, #8eeccd1f), transparent 70%),
-    radial-gradient(48rem 26rem at 100% 0, light-dark(#c0bbff66, #c0bbff24), transparent 70%),
+    radial-gradient(48rem 26rem at 0 0, light-dark(#fbe6945c, #fbe69417), transparent 70%),
+    radial-gradient(48rem 26rem at 100% 0, light-dark(#8adfe65c, #8adfe61f), transparent 70%),
     var(--ground);
   background-repeat: no-repeat;
   color: var(--ink);
@@ -62,11 +62,8 @@ header {
   padding: 1rem var(--side);
 }
 .home {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  font-weight: 700;
-  text-decoration: none;
+  border-radius: 1rem;
+  -webkit-tap-highlight-color: transparent;
 }
 nav {
   display: flex;
@@ -94,16 +91,6 @@ nav [aria-current] {
   color: var(--ink);
   font-weight: 600;
 }
-.schemes {
-  display: flex;
-  min-width: 0;
-  margin: 0 0 0 auto;
-  padding: 4px;
-  border: 0;
-  border-radius: 99px;
-  background: light-dark(#14253a14, #ffffff14);
-}
-
 button {
   min-height: 2.5rem;
   padding: 0 1.25rem;
@@ -115,15 +102,153 @@ button {
   font-weight: 600;
   cursor: pointer;
 }
-.schemes button {
-  min-height: 2.125rem;
-  background: none;
-  color: var(--soft);
+/* The logo. "tap" is a button of melting butter: two drips hang from it, and a tap lets a drop fall. */
+.logo {
+  display: block;
+  height: 3.75rem;
+  margin: -0.375rem 0 -0.25rem -0.5rem;
+  overflow: visible;
+  fill: currentColor;
 }
-.schemes [aria-pressed="true"] {
-  background: light-dark(#fff, #2b3d54);
-  box-shadow: 0 1px 4px var(--shadow);
-  color: var(--ink);
+.neck {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.drip {
+  --long: 34px;
+}
+.drip.long {
+  --long: 64px;
+}
+.drop {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  opacity: 0;
+}
+.home:active .face {
+  transform: translateY(7px);
+}
+
+/* The switch between light and dark. A pat of butter is the sun; it rolls over the sky and cools into the moon. */
+.sky {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: 84px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  overflow: clip;
+  border-radius: 22px;
+  background: linear-gradient(#7cc6fb, #b5e3ff 55%, #d9f6ea);
+  box-shadow: 0 0 0 1.5px light-dark(#56789a, #8f9fd0);
+}
+.sky * {
+  position: absolute;
+}
+.sky g,
+.sky circle,
+.sky path {
+  position: static;
+}
+.sky-night,
+.sky-clouds,
+.sky-stars {
+  inset: 0;
+  z-index: -1;
+}
+.sky-night {
+  background: linear-gradient(#0f1a38, #28305f 60%, #5a55a0);
+  opacity: 0;
+}
+.sky-stars {
+  transform: translateY(-34px);
+  opacity: 0;
+}
+.sky-knob {
+  top: 4px;
+  left: 4px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5px #946800,
+    0 0 0 9px #fff5,
+    0 0 0 18px #fff3;
+}
+.sky-sun,
+.sky-moon {
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.sky-sun {
+  background:
+    radial-gradient(60% 34% at 50% 20%, #fffffff2, #fff0),
+    linear-gradient(#fff3bf, #fbdc6a 50%, #f1c232);
+  box-shadow: inset 0 -3px 0 #d9a514;
+}
+.sky-moon {
+  background:
+    radial-gradient(60% 34% at 50% 20%, #fffffff2, #fff0),
+    linear-gradient(#fbfaff, #dcd9ff 50%, #b9b3f2);
+  box-shadow: inset 0 -3px 0 #8f88d6;
+  opacity: 0;
+  rotate: -120deg;
+}
+.sky-moon i {
+  top: 9px;
+  left: 20px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a7a0e4;
+  box-shadow: inset 0 1px 1px #6f68b8;
+}
+.sky-moon i:nth-child(2) {
+  top: 16px;
+  left: 9px;
+  width: 5px;
+  height: 5px;
+}
+.sky-moon i:nth-child(3) {
+  top: 22px;
+  left: 18px;
+  width: 6px;
+  height: 6px;
+}
+.sky[aria-checked="true"] .sky-night {
+  opacity: 1;
+}
+.sky[aria-checked="true"] .sky-stars {
+  transform: none;
+  opacity: 1;
+}
+.sky[aria-checked="true"] .sky-clouds {
+  transform: translateY(34px);
+  opacity: 0;
+}
+.sky[aria-checked="true"] .sky-knob {
+  transform: translateX(40px);
+  box-shadow:
+    0 0 0 1.5px #e9e6ff,
+    0 0 0 9px #ffffff1a,
+    0 0 0 18px #ffffff12;
+}
+.sky[aria-checked="true"] .sky-moon {
+  opacity: 1;
+  rotate: 0deg;
+}
+.sky:active .sky-knob {
+  scale: 0.9;
+}
+@media (forced-colors: active) {
+  .sky {
+    border: 1px solid ButtonText;
+  }
+  .sky-knob {
+    background: ButtonText;
+  }
 }
 
 main {
@@ -260,8 +385,16 @@ footer {
   color: var(--soft);
 }
 
-/* On a phone a frame needs nearly the whole width: some designs are 340 px wide. */
+/* On a phone a frame needs nearly the whole width: some designs are 340 px wide. The logo has a row of its own. */
 @media (max-width: 40rem) {
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .home {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
   .designs {
     margin-inline: calc(4px - var(--side));
   }
@@ -279,12 +412,139 @@ footer {
     --side: 2rem;
   }
 }
-/* Set for a press of the pointer only: after a key the new colours show at once. */
+/* The new colours spread from the switch as a circle (gallery.js). The switch itself stays above it and moves. */
+.sky {
+  view-transition-name: sky;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-new(sky) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(sky) {
+  display: none;
+}
+
+/* Only for people who have not asked for less movement. */
 @media (prefers-reduced-motion: no-preference) {
-  .changing,
-  .changing * {
+  .neck {
+    animation: neck 2s 0.3s backwards cubic-bezier(0.5, 0, 0.1, 1);
+  }
+  .drip {
+    animation: drip 2s 0.3s backwards cubic-bezier(0.5, 0, 0.1, 1);
+  }
+  .neck.long,
+  .drip.long {
+    animation-delay: 0.6s;
+  }
+  .face {
+    transition: transform 0.5s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  .home:active .face {
+    transition-duration: 0.09s;
+  }
+  .falls .neck {
+    animation: none;
+  }
+  .falls .drip {
+    animation: give 2.2s;
+  }
+  .falls .drop {
+    animation: drop 0.75s 0.42s backwards;
+  }
+  .sky-knob {
     transition:
-      background-color 0.25s,
-      color 0.25s;
+      transform 0.65s cubic-bezier(0.4, 0, 0.1, 1),
+      box-shadow 0.65s cubic-bezier(0.4, 0, 0.1, 1),
+      scale 0.18s ease-out;
+  }
+  .sky-night,
+  .sky-moon {
+    transition:
+      opacity 0.45s 0.1s,
+      rotate 0.65s cubic-bezier(0.4, 0, 0.1, 1);
+  }
+  .sky-clouds,
+  .sky-stars {
+    transition:
+      transform 0.65s cubic-bezier(0.4, 0, 0.1, 1),
+      opacity 0.4s;
+  }
+  /* What comes waits a little for what goes. */
+  .sky[aria-checked="false"] .sky-clouds,
+  .sky[aria-checked="true"] .sky-stars {
+    transition-delay: 0.12s, 0.2s;
+  }
+  .sky-stars path {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .sky[aria-checked="true"] .sky-stars path {
+    animation: shine 0.5s 0.35s backwards cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  .sky[aria-checked="true"] .sky-stars path:nth-child(2) {
+    animation-delay: 0.44s;
+  }
+  .sky[aria-checked="true"] .sky-stars path:nth-child(3) {
+    animation-delay: 0.53s;
+  }
+  .sky[aria-checked="true"] .sky-stars path:nth-child(4) {
+    animation-delay: 0.62s;
+  }
+  .sky[aria-checked="true"] .sky-stars path:nth-child(5) {
+    animation-delay: 0.71s;
+  }
+}
+@keyframes neck {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes drip {
+  from {
+    transform: translateY(calc(-1 * var(--long) - 4px));
+  }
+}
+@keyframes give {
+  0% {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  20% {
+    transform: translateY(16px);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  38% {
+    transform: translateY(-9px);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1);
+  }
+}
+@keyframes drop {
+  0% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  15% {
+    transform: translateY(18px) scale(0.94, 1.12);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105px) scale(0.8, 1.2);
+    opacity: 0;
+  }
+}
+@keyframes shine {
+  from {
+    rotate: -45deg;
+    scale: 0;
   }
 }

@@ -10,7 +10,7 @@ Description: Only the chosen tab shows its name; one pill glides to it while it 
 Tags: glass, growing, compact, icons
 Schemes: light, dark
 Inspiration: tab bar ideas by @uiximran
-SPDX-FileCopyrightText: 2026 Dinesh Allimuthu <https://github.com/dinesh-ad/ui-designs>
+SPDX-FileCopyrightText: 2026 Dinesh Allimuthu <https://github.com/dinesh-ad/buttertap>
 SPDX-FileCopyrightText: 2026 Lucide Icons and Contributors
 SPDX-License-Identifier: MIT AND ISC
 -->
@@ -59,7 +59,10 @@ body {
 .expand-pill button span { flex: none; padding: 0 18px 0 8px; opacity: 0; white-space: nowrap; font-weight: 600; }
 .expand-pill [aria-current] { width: var(--expand-pill-open); color: var(--on-accent); }
 .expand-pill [aria-current] span { opacity: 1; }
-.expand-pill:has([aria-current])::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: var(--expand-pill-x); width: var(--expand-pill-w); border-radius: 23px; background: linear-gradient(180deg, #ffffff80, #fff0 50%), linear-gradient(110deg, var(--accent-from), var(--accent) 45% 65%, var(--accent-to)); box-shadow: inset 0 1.5px 0 #fffc, 0 8px 22px -5px color-mix(in srgb, var(--accent) 80%, transparent); }
+.expand-pill[data-placed]:has([aria-current])::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: var(--expand-pill-x); width: var(--expand-pill-w); border-radius: 23px; }
+/* Until the script has placed the mark (data-placed), the chosen tab carries it, so that the first picture is right too. */
+.expand-pill:not([data-placed]) [aria-current] { width: auto; }
+.expand-pill[data-placed]:has([aria-current])::before, .expand-pill:not([data-placed]) [aria-current] { background: linear-gradient(180deg, #ffffff80, #fff0 50%), linear-gradient(110deg, var(--accent-from), var(--accent) 45% 65%, var(--accent-to)); box-shadow: inset 0 1.5px 0 #fffc, 0 8px 22px -5px color-mix(in srgb, var(--accent) 80%, transparent); }
 @media (max-width: 560px) { .expand-pill button { flex-direction: row; } }
 .expand-pill button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 /* Only for people who have not asked for less movement. All that moves has one time and one curve: it starts gently, and
@@ -98,6 +101,7 @@ function start(root) {
     const step = parseFloat(getComputedStyle(tabs[0]).minWidth) + parseFloat(getComputedStyle(root).columnGap);
     root.style.setProperty("--expand-pill-x", `${tabs[0].offsetLeft + at * step}px`);
     root.style.setProperty("--expand-pill-w", `${open[at]}px`);
+    root.dataset.placed = "";
   }
 
   // The place without a movement: at the start, and from no tab to a tab or back.

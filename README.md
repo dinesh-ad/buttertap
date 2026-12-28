@@ -1,7 +1,7 @@
-<a href="https://dinesh-ad.github.io/ui-designs/">
+<a href="https://dinesh-ad.github.io/buttertap/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg">
-    <img src="docs/images/banner-light.svg" alt="UI designs. Look. Copy. Make it yours." width="100%">
+    <img src="docs/images/banner-light.svg" alt="ButterTap. Little interactions. Silky smooth." width="100%">
   </picture>
 </a>
 
@@ -10,15 +10,15 @@
 </p>
 
 <p align="center">
-  <a href="https://dinesh-ad.github.io/ui-designs/"><b>Open the gallery</b></a>
+  <a href="https://dinesh-ad.github.io/buttertap/"><b>Open the gallery</b></a>
   &nbsp;·&nbsp; <a href="docs/use-a-design.md">Use one in Astro or React</a>
-  &nbsp;·&nbsp; <a href="https://github.com/dinesh-ad/ui-designs/issues/new/choose">Send an idea</a>
+  &nbsp;·&nbsp; <a href="https://github.com/dinesh-ad/buttertap/issues/new/choose">Send an idea</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/dinesh-ad/ui-designs/actions/workflows/ci.yml"><img src="https://github.com/dinesh-ad/ui-designs/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/dinesh-ad/ui-designs/actions/workflows/publish.yml"><img src="https://github.com/dinesh-ad/ui-designs/actions/workflows/publish.yml/badge.svg" alt="Publish"></a>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/dinesh-ad/ui-designs"><img src="https://api.scorecard.dev/projects/github.com/dinesh-ad/ui-designs/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://github.com/dinesh-ad/buttertap/actions/workflows/ci.yml"><img src="https://github.com/dinesh-ad/buttertap/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/dinesh-ad/buttertap/actions/workflows/publish.yml"><img src="https://github.com/dinesh-ad/buttertap/actions/workflows/publish.yml/badge.svg" alt="Publish"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/dinesh-ad/buttertap"><img src="https://api.scorecard.dev/projects/github.com/dinesh-ad/buttertap/badge" alt="OpenSSF Scorecard"></a>
 </p>
 
 ```mermaid
@@ -46,5 +46,5 @@ licences of the few copied scripts.
 A credit that people can see is not required, but it is very welcome:
 
 ```md
-Design from [UI designs](https://dinesh-ad.github.io/ui-designs/) by Dinesh Allimuthu
+Design from [ButterTap](https://dinesh-ad.github.io/buttertap/) by Dinesh Allimuthu
 ```

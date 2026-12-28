@@ -95,13 +95,14 @@ describe("the gallery", { concurrency: AT_ONCE }, () => {
         ["Light", ["rgb(255, 255, 255)", "rgb(20, 20, 20)"]],
         ["Dark", ["rgb(0, 0, 0)", "rgb(240, 240, 240)"]],
       ]) {
-        await page.getByRole("button", { name: scheme }).click();
+        const sky = { name: "Dark", checked: scheme === "Light" }; // before the press
+        await page.getByRole("switch", sky).click();
+        // The frame gets its new scheme a moment after the page, or is loaded again.
         await page.locator(".stage.ready").waitFor();
-        const seen = await page.frames()[1].evaluate(() => {
+        await page.frames()[1].waitForFunction(([ground, ink]) => {
           const { backgroundColor, color } = getComputedStyle(document.body);
-          return [backgroundColor, color];
-        });
-        assert.deepEqual(seen, colours, scheme);
+          return backgroundColor === ground && color === ink;
+        }, colours);
       }
     }),
   );

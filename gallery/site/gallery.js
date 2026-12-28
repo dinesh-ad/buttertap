@@ -4,8 +4,9 @@ const main = document.querySelector("main");
 const footer = document.querySelector("footer");
 const status = document.querySelector("[role=status]");
 const kinds = document.querySelector("nav");
-const switches = [...document.querySelectorAll(".schemes button")];
-const SAVED = "ui-designs-scheme";
+const home = document.querySelector(".home");
+const sky = document.querySelector(".sky"); // the switch between light and dark
+const SAVED = "buttertap-scheme";
 
 let designs = [];
 let scheme = startScheme();
@@ -195,7 +196,7 @@ function show() {
     if (link.hash === `#${kind}`) link.setAttribute("aria-current", design ? "true" : "page");
     else link.removeAttribute("aria-current");
   }
-  document.title = `${main.querySelector("h1").textContent} - UI designs`;
+  document.title = `${main.querySelector("h1").textContent} - ButterTap`;
   return place;
 }
 
@@ -209,34 +210,66 @@ function startScheme() {
   }
 }
 
-/** Show the page and the designs in the scheme. Safari sees a new scheme only in a frame that loads again. */
-function setScheme(chosen) {
-  scheme = chosen;
+/** Show the page and the designs in the scheme. Only Chromium is sure to show a new scheme in a frame that is there. */
+function showScheme() {
   document.documentElement.style.colorScheme = scheme;
-  for (const button of switches)
-    button.setAttribute("aria-pressed", String(button.value === scheme));
+  sky.setAttribute("aria-checked", String(scheme === "dark"));
   for (const [stage, design] of stages) {
     const frame = stage.querySelector("iframe");
-    if (frame && frame.style.colorScheme !== schemeOf(design)) load(stage);
+    if (!frame || frame.style.colorScheme === schemeOf(design)) continue;
+    if ("userAgentData" in navigator) frame.style.colorScheme = schemeOf(design);
+    else load(stage);
   }
 }
 
-for (const button of switches) {
-  button.addEventListener("click", (event) => {
-    if (button.value === scheme) return;
-    try {
-      localStorage.setItem(SAVED, button.value);
-    } catch {
-      // Storage is blocked: the choice lasts until the page is closed.
-    }
-    const root = document.documentElement;
-    root.classList.toggle("changing", event.detail > 0); // 0: pressed with a key
-    setTimeout(() => root.classList.remove("changing"), 300);
-    setScheme(button.value);
-  });
+/** The new colours spread from the switch over the page. Without view transitions they are there at once. */
+let spreading = null;
+async function spread() {
+  spreading?.skipTransition();
+  const { left, top, width, height } = sky.getBoundingClientRect();
+  const x = left + width / 2;
+  const y = top + height / 2;
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const mine = document.startViewTransition(showScheme);
+  spreading = mine;
+  try {
+    await mine.ready;
+    document.documentElement.animate(
+      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+      {
+        duration: 650,
+        easing: "cubic-bezier(.4, 0, .1, 1)",
+        pseudoElement: "::view-transition-new(root)",
+      },
+    );
+  } catch {
+    // Skipped by the next press: its colours are set all the same.
+  }
 }
 
-setScheme(scheme);
+sky.addEventListener("click", () => {
+  scheme = scheme === "dark" ? "light" : "dark";
+  try {
+    localStorage.setItem(SAVED, scheme);
+  } catch {
+    // Storage is blocked: the choice lasts until the page is closed.
+  }
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (calm || !document.startViewTransition) showScheme();
+  else spread();
+});
+
+// A tap on the logo lets a drop of butter fall. The class goes first, so that the next tap starts it again.
+home.addEventListener("click", (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return; // a new tab or window
+  event.preventDefault(); // the first page is here already, without loading everything again
+  location.hash = "";
+  home.classList.remove("falls");
+  home.getBoundingClientRect();
+  home.classList.add("falls");
+});
+
+showScheme();
 try {
   const response = await fetch("designs.json");
   if (!response.ok) throw new Error(`status ${response.status}`);
