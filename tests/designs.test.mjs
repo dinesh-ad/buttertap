@@ -2,6 +2,8 @@
 // the gallery's frames have, so what fails there fails here. It is loaded and left alone: a fault that comes only after
 // a click is not seen (CONTRIBUTING.md).
 import assert from "node:assert/strict";
+import { statSync } from "node:fs";
+import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
@@ -10,6 +12,7 @@ import { serve } from "../gallery/serve.mjs";
 import { AT_ONCE, DESKTOP, launch, lines, PHONE, TAGS } from "./browser.mjs";
 
 const FOLDER = fileURLToPath(new URL("../designs", import.meta.url));
+const LARGEST = 200_000; // bytes: git keeps every old version of a file for ever
 const { designs, faults } = readDesigns(FOLDER);
 let browser;
 let site;
@@ -51,6 +54,57 @@ async function check(address, viewport, colorScheme) {
     await context.close();
   }
 }
+
+/** What the design would leave behind or change in the page it is copied into. Runs in the browser. */
+function strays(name) {
+  const styles = [...document.querySelectorAll("style:not([data-preview])")];
+  const found =
+    styles.length === 1 ? [] : [`it has ${styles.length} styles without data-preview, not 1`];
+  const own = new RegExp(`^\\.${name}(?![\\w])`);
+  // The commas between selectors, not those inside :is() and the like.
+  const split = (selectors) => selectors.split(/,(?![^()]*(?:\([^()]*\)[^()]*)*\))/);
+  const read = (rules, inside) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSStyleRule) {
+        for (const selector of split(rule.selectorText).map((one) => one.trim())) {
+          if (own.test(selector) || (inside && selector.startsWith("&"))) continue;
+          found.push(`the selector "${selector}" does not begin with .${name}`);
+        }
+      } else if (rule instanceof CSSPropertyRule && !rule.name.startsWith(`--${name}-`)) {
+        found.push(`the @property "${rule.name}" does not begin with --${name}-`);
+      } else if (rule instanceof CSSKeyframesRule) {
+        if (!rule.name.startsWith(name)) {
+          found.push(`the @keyframes "${rule.name}" does not begin with ${name}`);
+        }
+        continue; // its own rules are steps, such as 50%
+      }
+      if (rule.cssRules) read(rule.cssRules, inside || rule instanceof CSSStyleRule);
+    }
+  };
+  for (const { sheet } of styles) read(sheet.cssRules, false);
+  return found;
+}
+
+describe("each design can move into a project", { concurrency: AT_ONCE }, () => {
+  for (const { kind, name } of designs) {
+    const path = `${kind}/${name}.html`;
+    test(path, { timeout: 30_000 }, async () => {
+      const page = await browser.newPage();
+      try {
+        await page.goto(`${site.origin}/${path}`);
+        const found = await page.evaluate(strays, name);
+        const { size } = statSync(join(FOLDER, path));
+        if (size > LARGEST) found.push(`it is ${Math.ceil(size / 1000)} KB, over 200`);
+        assert.deepEqual(
+          found.map((fault) => `${path}: ${fault}`),
+          [],
+        );
+      } finally {
+        await page.close();
+      }
+    });
+  }
+});
 
 describe("each design in a browser", { concurrency: AT_ONCE }, () => {
   for (const { kind, name, schemes } of designs) {

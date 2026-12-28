@@ -37,8 +37,24 @@ SPDX-License-Identifier: MIT
 
 It is the first comment in the file. Every line is needed, once, and no other line is allowed; only
 `SPDX-FileCopyrightText` may stand several times, once for each holder. `Schemes` is `light`, `dark` or `light, dark`. A
-design with both declares `color-scheme: light dark` in its style, and the gallery's switch then changes it. The kind
-and the address come from the file's place, so the comment does not repeat them.
+design with both declares `color-scheme: light dark` in the preview style, and the gallery's switch then changes it; in a
+project the project's own scheme counts. The kind and the address come from the file's place, so the comment does not
+repeat them.
+
+### So that it can move into a project
+
+`<name>` is the file's name. The test checks the rules marked with a star.
+
+| Rule | Why |
+|---|---|
+| `<style data-preview>` holds only the page behind the design, and one other `<style>` holds the design * | The first stays here, the second is copied |
+| Every selector in the design's style begins with `.<name>`, and every class inside with `<name>-` * | A project often has its own `.copy` or `.dot`, and its own look for `*` and `body` |
+| `@property` names begin with `--<name>-`, `@keyframes` names with `<name>` * | Both count for the whole page |
+| The root has its own font, text colour and `width: fit-content` | It takes nothing from the page, and does not stretch across it |
+| The main colours stand first in the root's rule: `--text`, `--bar`, `--accent`, `--accent-deep`, `--on-accent`, each only where it is used | Fitting it to a project takes minutes |
+| The script is one function, `start(root)`, which returns a function that stops everything it started; the last line calls it for every element with the class | Two on one page both work, and React starts, stops and starts again |
+| `aria-current` says which tab is chosen, and the design follows it, also when no tab has it | A project moves it from the page's address |
+| A picture is put inside the file and kept small, and no image file is committed; a file is at most 200 KB * | One file is the whole design, and git keeps every old version for ever |
 
 ### What the test cannot judge
 
@@ -48,6 +64,8 @@ for accessibility, cannot judge these either. Look at them yourself:
 - words over glass or a picture: can they be read everywhere?
 - the keyboard: does Tab go through it in a sensible order, and is the focus always visible?
 - reduced movement: with that setting on, does it stay calm and still work?
+- two on one page: do both work, each for itself?
+- start, stop and start again: is nothing there twice?
 
 ## Commands
 
