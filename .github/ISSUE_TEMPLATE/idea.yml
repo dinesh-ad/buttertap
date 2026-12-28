@@ -1,0 +1,26 @@
+name: Idea for a design
+description: Something you saw and would like to have here
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not upload other people's pictures or video. A link is enough.
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: Where can it be seen?
+    validations:
+      required: true
+  - type: textarea
+    id: liked
+    attributes:
+      label: What do you like about it?
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: Where could it be used?
+    validations:
+      required: true

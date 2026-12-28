@@ -1,0 +1,84 @@
+# Contributing to UI designs
+
+The rules for every repository are in
+[engineering-practices](https://github.com/Vercroft/engineering-practices/blob/main/STANDARD.md); this file adds only
+what is specific here. Pull requests come from collaborators only; ideas are welcome as
+[issues](https://github.com/dinesh-ad/ui-designs/issues/new/choose).
+
+## Add a design
+
+1. Make one file, `designs/<kind>/<name>.html`, with its style and script inside and nothing loaded from elsewhere.
+   Use lowercase words with hyphens. The name says what is special about the design, never a number.
+2. Put the comment below after the `<title>`.
+3. Run `corepack pnpm start` and look at the design at http://localhost:4173, on a narrow window too.
+4. Run `corepack pnpm test`. The design needs no test of its own.
+5. Go through "What the test cannot judge", then commit.
+
+An idea may come from anywhere. The code, pictures, logos and text are our own, or have a licence that allows the use;
+the comment then names the holder and the licence too, and its text goes into `LICENSES/`.
+
+Before a merge, two questions: **is it really different from the others, and would you use it?**
+
+### The comment at the top
+
+<!-- REUSE-IgnoreStart -->
+```html
+<!--
+Name: Liquid glass
+Description: One or two sentences on what is special about it.
+Tags: glass, sliding
+Schemes: light, dark
+Inspiration: where the idea comes from, or: none
+SPDX-FileCopyrightText: 2026 Dinesh Allimuthu
+SPDX-License-Identifier: MIT
+-->
+```
+<!-- REUSE-IgnoreEnd -->
+
+It is the first comment in the file. Every line is needed, once, and no other line is allowed; only
+`SPDX-FileCopyrightText` may stand several times, once for each holder. `Schemes` is `light`, `dark` or `light, dark`. A
+design with both declares `color-scheme: light dark` in its style, and the gallery's switch then changes it. The kind
+and the address come from the file's place, so the comment does not repeat them.
+
+### What the test cannot judge
+
+The test loads a design and presses nothing, so an error that comes only after a click is not seen. axe, which it uses
+for accessibility, cannot judge these either. Look at them yourself:
+
+- words over glass or a picture: can they be read everywhere?
+- the keyboard: does Tab go through it in a sensible order, and is the focus always visible?
+- reduced movement: with that setting on, does it stay calm and still work?
+
+## Commands
+
+| To | Run |
+|---|---|
+| Install the tools | `uv sync --locked` and `corepack pnpm install --frozen-lockfile` |
+| Install the git hooks | `uv run --locked pre-commit install` |
+| Build and see the gallery | `corepack pnpm start`, then open http://localhost:4173 |
+| Test every design and the gallery | `corepack pnpm test` (needs Chrome; `CHROME` names another) |
+| The same in another browser, if Playwright's is installed | `BROWSER=firefox corepack pnpm test`, or `webkit` |
+| Format and lint the gallery and the tests | `corepack pnpm exec biome check --write .` |
+| Run the Python tests | `uv run --locked pytest` |
+| Run every check of a commit | `uv run --locked pre-commit run --all-files` |
+| Run the checks of a push | `uv run --locked pre-commit run --hook-stage pre-push --all-files` |
+
+The hooks need `uv`, `gitleaks` and `lychee` on PATH, libmagic for `reuse`, and Node 24 with corepack.
+
+**Private names.** The hooks refuse the name of private work in a file, a path or a commit message, and in the whole
+history before a push. They read `~/.config/ui-designs/private-names.txt`, one name per line, which each maintainer
+keeps on their own computer; without it every commit is refused. The check prints where a name stands, never the name.
+CI does not have the list.
+
+## CI and publishing
+
+The checks to pass are `Gate summary`, `Secret scan / Full history`, `Local links`, `dependency-age`, `Analyze (actions)`
+and `Analyze (javascript-typescript)`. The commit policy, in `Repository checks`, reads the repository variable
+`ALLOWED_COMMIT_IDENTITIES`. Firefox and WebKit run every Monday and by hand (`Other browsers weekly`), and block nothing.
+
+A merge to `main` publishes the gallery and the designs to https://dinesh-ad.github.io/ui-designs/ through the
+protected environment `github-pages`. Every published file has build provenance and an SBOM attestation:
+`gh attestation verify <file> --repo dinesh-ad/ui-designs`.
+
+The scripts in `.github/scripts/` that `tests/test_vendored.py` lists are copied byte for byte: change them where they come
+from, not here.
