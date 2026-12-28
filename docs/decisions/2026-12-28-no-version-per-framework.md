@@ -20,6 +20,6 @@ and a script that can be started and stopped. [Use a design in a project](../use
 
 - A change is made once, and no two versions can drift apart.
 - The repository needs no framework, so none has to be kept up to date here.
-- Whoever takes a design into React changes a few attributes and adds a few types, each time.
+- Whoever takes a design into React changes a few attributes and adds a one-line file of types, each time.
 
 Think again when moving a design by hand takes too long.
