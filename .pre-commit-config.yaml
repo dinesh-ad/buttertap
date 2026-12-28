@@ -121,6 +121,13 @@ repos:
         pass_filenames: false
         always_run: true
         stages: [pre-commit]
+      - id: biome
+        name: Biome (gallery and tests)
+        language: unsupported
+        entry: corepack pnpm run check
+        files: ^(gallery/|tests/.*\.(mjs|html)$|biome\.jsonc$)
+        pass_filenames: false
+        stages: [pre-commit]
       - id: uv-lock
         name: uv.lock matches pyproject.toml and holds only versions 7 days old
         language: unsupported
