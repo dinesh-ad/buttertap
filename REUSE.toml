@@ -3,7 +3,7 @@ version = 1
 # This repository's own files. A file with its own SPDX lines is described by those.
 [[annotations]]
 path = "**"
-SPDX-FileCopyrightText = "2026 Dinesh Allimuthu"
+SPDX-FileCopyrightText = "2026 Dinesh Allimuthu <https://github.com/dinesh-ad/ui-designs>"
 SPDX-License-Identifier = "MIT"
 
 # The picture of a shared link shows Lucide's icons.

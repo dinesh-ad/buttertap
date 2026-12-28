@@ -29,7 +29,7 @@ Description: One or two sentences on what is special about it.
 Tags: glass, sliding
 Schemes: light, dark
 Inspiration: where the idea comes from, or: none
-SPDX-FileCopyrightText: 2026 Dinesh Allimuthu
+SPDX-FileCopyrightText: 2026 Dinesh Allimuthu <https://github.com/dinesh-ad/ui-designs>
 SPDX-License-Identifier: MIT
 -->
 ```

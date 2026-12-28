@@ -9,7 +9,8 @@ A design's file has three parts to take and one to leave.
 | `<script>` | Take it: the function `start`, and a last line that calls it |
 | `<style data-preview>` | Leave it: it is only the page behind the design |
 
-Keep the comment at the top, which holds the licence notice, and leave a line that says where the code comes from:
+The comment at the top must stay, because the licence asks for it; a credit that people can see is
+[welcome but not required](../README.md#licence-and-credit). Leave a line too that says where the code comes from:
 `From ui-designs, tab-bar/liquid-glass, 2026-12-28`.
 
 **The chosen tab** is the one with `aria-current="page"`. In a real project it usually comes from the page's address: set
