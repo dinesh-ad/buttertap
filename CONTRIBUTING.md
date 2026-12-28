@@ -120,6 +120,9 @@ The checks to pass are `Gate summary`, `Secret scan / Full history`, `Local link
 and `Analyze (javascript-typescript)`. The commit policy, in `Repository checks`, reads the repository variable
 `ALLOWED_COMMIT_IDENTITIES`. Firefox and WebKit run every Monday and by hand (`Other browsers weekly`), and block nothing.
 
+What is set on GitHub, and what must never cost money, is in
+[docs/repository-settings.md](docs/repository-settings.md).
+
 A merge to `main` publishes the gallery and the designs to https://dinesh-ad.github.io/ui-designs/ through the
 protected environment `github-pages`. Every published file has build provenance and an SBOM attestation:
 `gh attestation verify <file> --repo dinesh-ad/ui-designs`.
