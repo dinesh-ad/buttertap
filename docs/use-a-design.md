@@ -86,6 +86,38 @@ It puts the React file from above into the project's folder for components, usua
 **With Tailwind** the design keeps its own style. Every name in it begins with the name of the design, so neither changes
 the other. To take a colour from your Tailwind theme, name it in the colour lines: `--accent: var(--color-sky-300);`.
 
+## Backgrounds
+
+A background is a wrapper: put your own content on it. In React and Astro nothing in the file has to change.
+
+```tsx
+import SettlingLight from "./SettlingLight";
+
+export default function Hero() {
+  return (
+    <SettlingLight>
+      <h1>Your title</h1>
+      <a href="/start">Start</a>
+    </SettlingLight>
+  );
+}
+```
+
+In Astro it is the same, with `<SettlingLight>` from `SettlingLight.astro`. In HTML your content goes between the comments
+`Your content: from here` and `to here`. With no content at all, as in `<SettlingLight />`, you see the sample words; for
+the light alone write `<SettlingLight>{null}</SettlingLight>`.
+
+- **Size.** It is as wide as its place and at least `20rem` high. For a whole screen, set `min-height: 100svh` in the rule
+  under `Your colours`. It grows with your content, and the light then keeps to one screen of it: Settling light and
+  Following light to the first, Grain light to the last. With a pointer, Following light goes everywhere.
+- **Your content keeps its own style.** It takes only the font, the text colour and the place in the middle from the
+  background, and a part of it can be as wide as the background, with `width: 100%`. Links and buttons on it work as
+  always. A press on the wall beside your content moves the sun of Settling light; a press on your content does not.
+- **Menus.** What reaches over the edge of a background is cut off. Give an open menu the `popover` attribute, which shows it
+  above everything, or put it outside.
+- **Movement.** Settling light comes to rest by itself. Grain light goes on, so leave its small button there: people who are
+  drawn away by movement need it. Whoever has asked their device for less movement sees all three at rest.
+
 ## Tried with
 
 On 2026-12-29: React 19.3.1 on Vite 8.4.6, in strict mode; Astro 7.5.4; Tailwind 4.3.5; the shadcn command line 4.24.1;

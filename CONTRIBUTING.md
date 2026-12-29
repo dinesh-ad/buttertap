@@ -16,7 +16,8 @@ what is specific here. Pull requests come from collaborators only; ideas are wel
    shadcn forms are made from it by the build.
 5. Go through "What the test cannot judge", then commit.
 
-A kind that is higher than the gallery's 15rem gets its own height in `gallery/styles/gallery.css`, as `panel` has.
+A kind that is higher than the gallery's 15rem gets its own height in `gallery/styles/gallery.css`, as `panel` and
+`background` have.
 
 An idea may come from anywhere. The code, pictures, logos and text are our own, or have a licence that allows the use;
 the comment then names the holder and the licence too, and its text goes into `LICENSES/`.
@@ -53,14 +54,16 @@ React, Astro and shadcn forms, and counts on these rules.
 | `<style data-preview>` holds only the page behind the design, and one other `<style>` holds the design * | The first stays here, the second is copied |
 | Every selector in the design's style begins with `.<name>`, and every class inside with `<name>-` * | A project often has its own `.copy` or `.dot`, and its own look for `*` and `body` |
 | `@property` names begin with `--<name>-`, `@keyframes` names with `<name>` * | Both count for the whole page |
-| The root has its own font, text colour and `width: fit-content` | It takes nothing from the page, and does not stretch across it |
-| The root's rule begins with `/* Your colours: change these lines. */` *, and the main colours stand under it: `--text`, `--soft` (quieter words), `--bar`, `--edge`, `--shadow`, `--accent-from`, `--accent`, `--accent-to`, `--mark`, `--on-accent` and, for the magnifier, `--lens`, each only where it is used | Fitting it to a project takes minutes |
+| The root has its own font, text colour and `width: fit-content`; a background fills the width it gets | It takes nothing from the page, and only a background stretches across it |
+| A background is a wrapper. Its sample words stand between `<!-- Your content: from here -->` and `<!-- to here -->` *, and it styles nothing else that stands on it. With content higher than the window its light still comes, and everything on it can be used, with a key too * | React gets them as `children` and Astro as a `<slot>`, so a project puts its own parts there without a change in the file |
+| The root's rule begins with `/* Your colours: change these lines. */` *, and the main colours stand under it: `--text`, `--soft` (quieter words), `--bar`, `--ground`, `--edge`, `--shadow`, `--accent-from`, `--accent`, `--accent-to`, `--mark`, `--on-accent` and, for the magnifier, `--lens`, each only where it is used | Fitting it to a project takes minutes |
 | The script is one function, `start(root)`, which returns a function that stops everything it started; the last line calls it for every element with the class | Two on one page both work, and React starts, stops and starts again |
 | The script is plain JavaScript that also passes the strictest TypeScript check once `root` is an `HTMLElement` * | The React and Astro forms are the same script, with that one type added |
 | An element without an end tag is closed with `/>`, as in `<path d="..." />` * | JSX asks for it |
 | `aria-current` says which tab or row is chosen, and the design follows it, also when none has it | A project sets it, for tabs from the page's address |
 | Until the script has placed the mark, the chosen tab or row carries it itself, in plain CSS; `place()` then sets `data-placed`, and does nothing while the design has no size | The first picture is right too, on a slow connection, in a page made on a server and in a menu that is still closed |
 | Nothing moves by itself when a design comes into sight, its menu opens or its size changes * | A browser gives a page out of sight no size, so a mark placed there would slide in later |
+| Only a background may move by itself. It then comes to rest within five seconds, or a button stops it * | Movement beside a text draws people away from it (WCAG 2.2.2) |
 | Movement stands in `@media (prefers-reduced-motion: no-preference)` *, and there is no `!important` * | Whoever asks for less movement gets none, and a project can still change every rule |
 | Buttons and links have `-webkit-tap-highlight-color: transparent` *, and show a press in the design's own way without getting smaller, unless less movement is asked for | A phone lays a blue box over what is tapped, and a button that shrinks under the pointer can miss the press. A style with `:active` needs a listener for `touchstart` *, or an iPhone never shows it |
 | A picture is put inside the file and kept small, and no image file is committed for a design (the gallery and the README have their own); a file is at most 200 KB * | One file is the whole design, and git keeps every old version for ever |
@@ -68,7 +71,7 @@ React, Astro and shadcn forms, and counts on these rules.
 ### Colours
 
 There are two pastel families. All designs of one kind use the same one, so that people compare the designs and not the
-colours: `tab-bar` uses Sky, `panel` uses Meadow. If the colour is the idea of a design, it keeps its own.
+colours: `tab-bar` uses Sky, `panel` and `background` use Meadow. If the colour is the idea of a design, it keeps its own.
 
 | Name | Sky | Meadow |
 |---|---|---|
@@ -83,13 +86,14 @@ colours: `tab-bar` uses Sky, `panel` uses Meadow. If the colour is the idea of a
 | `--accent-to` | `#c0bbff` (lilac) | `#8adfe6` (aqua) |
 | `--mark` | `light-dark(#2272ab, #8fd0ff)` | `light-dark(#1b7a58, #9fe6b8)` |
 | `--on-accent` | `#14253a` | `#14302a` |
-| page behind | `light-dark(#eaf4fd, #0f1c2c)` | `light-dark(#eefaf3, #0e2322)` |
+| page behind, and `--ground` | `light-dark(#eaf4fd, #0f1c2c)` | `light-dark(#eefaf3, #0e2322)` |
 
 The gallery's slider turns every colour of a design by the same angle on the colour wheel (`gallery/lib/recolour.ts`). So
 write each colour as a hex value, and give the design `--accent` or a `--mark` with `light-dark()`: from there the angle is
 measured, and the build stops without one.
 
-A design may make its own `--bar` denser, as `notch-dock` and the panels do: small words stand on them.
+A design may make its own `--bar` denser, as `notch-dock` and the panels do: small words stand on them. A background has
+quieter pastels for a dark page, because white words stand on them.
 
 - Dark words stand on a pastel, never white ones.
 - A thin mark on a light page uses `--mark`, because a pastel on white is too pale (WCAG 1.4.11 asks for 3:1).
@@ -110,6 +114,8 @@ for accessibility, cannot judge these either. Look at them yourself:
   tab or row marked?
 - movement: does one thing travel, start gently and settle, and does nothing jump or swell? Slow it down in the browser's
   animation tools and look.
+- a background: is it smooth on a slow computer? A part with a `mask` that fades is cut out anew for every picture, so
+  the part around it moves and fades instead.
 - two on one page: do both work, each for itself?
 - start, stop and start again: is nothing there twice?
 
