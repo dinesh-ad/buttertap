@@ -80,7 +80,8 @@ describe("the gallery", { concurrency: AT_ONCE }, () => {
       await page.getByRole("link", { name: "Open full size Liquid glass" }).click();
       await page.waitForURL(`**/${DESIGN}/`);
       const title = await page.locator("h1").textContent();
-      assert.equal(await page.frames()[1]?.title(), title);
+      const live = page.frameLocator("iframe").locator("title"); // waits until the design is loaded
+      assert.equal(await live.textContent(), title);
       await page.getByRole("link", { name: "All designs: Tab bar" }).click();
       await page.waitForURL("**/tab-bar/#liquid-glass");
     }),
@@ -89,44 +90,44 @@ describe("the gallery", { concurrency: AT_ONCE }, () => {
   // Playwright's colorScheme reaches into the frames and would hide the switch: null leaves them alone.
   test("the switch changes the page and its designs, and the next page remembers it", TIMEOUT, () =>
     open(`${DESIGN}/`, { colorScheme: null }, async (page) => {
-      const dark = () =>
-        page.frames()[1]?.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
-      const before = await dark();
-      await page.getByRole("switch", { name: "Dark" }).click();
-      await page.waitForTimeout(700); // the circle that spreads
-      assert.equal(await dark(), !before);
-      await page.reload({ waitUntil: "networkidle" });
-      assert.equal(await dark(), !before);
-      assert.equal(
-        await page.getByRole("switch", { name: "Dark" }).getAttribute("aria-checked"),
-        String(!before),
-      );
+      /** Waits until the switch and the design in its frame both say so. */
+      const isDark = async (wanted: boolean) => {
+        await page.getByRole("switch", { name: "Dark", checked: wanted }).waitFor();
+        const frame = await (await page.locator("iframe").elementHandle())?.contentFrame();
+        assert.ok(frame);
+        const same = (one: boolean) => matchMedia("(prefers-color-scheme: dark)").matches === one;
+        await frame.waitForFunction(same, wanted);
+      };
+      const toggle = page.getByRole("switch", { name: "Dark" });
+      const atFirst = (await toggle.getAttribute("aria-checked")) === "true"; // as this computer is set
+      await isDark(atFirst);
+      await toggle.click();
+      await isDark(!atFirst);
+      await page.reload();
+      await isDark(!atFirst);
     }),
   );
 
-  for (const [form, ending] of [
-    ["HTML", "html"],
-    ["React", "tsx"],
-    ["Astro", "astro"],
-    ["shadcn", "json"],
-  ] as const) {
-    test(`Copy gives the exact text: ${form}`, TIMEOUT, () =>
-      open(`${DESIGN}/`, {}, async (page, context) => {
-        if (BROWSER === "chrome")
-          await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  // One test for all four: every page of a browser shares its clipboard, so two tests that copy disturb each other.
+  test("Copy gives the exact text of each form", TIMEOUT, () =>
+    open(`${DESIGN}/`, {}, async (page, context) => {
+      if (BROWSER === "chrome")
+        await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      const file = (ending: string) => `designs/${DESIGN}.${ending}`;
+      const texts = {
+        HTML: readFileSync(`dist/${file("html")}`, "utf8"),
+        React: readFileSync(`dist/${file("tsx")}`, "utf8"),
+        Astro: readFileSync(`dist/${file("astro")}`, "utf8"),
+        shadcn: `npx shadcn@latest add ${new URL(`/buttertap/${file("json")}`, page.url())}`,
+      };
+      for (const [form, text] of Object.entries(texts)) {
         await page.getByText(form, { exact: true }).click();
         await page.getByRole("button", { name: /^Copy/ }).click();
         await page.getByRole("button", { name: "Copied", exact: true }).waitFor();
-        const file = `designs/${DESIGN}.${ending}`;
-        const address = new URL(`/buttertap/${file}`, page.url());
-        const wanted =
-          form === "shadcn"
-            ? `npx shadcn@latest add ${address}`
-            : readFileSync(`dist/${file}`, "utf8");
-        assert.equal(await copied(page), wanted);
-      }),
-    );
-  }
+        assert.equal(await copied(page), text, form);
+      }
+    }),
+  );
 
   test("when the browser refuses to copy, the card shows the code", TIMEOUT, () =>
     open(`${DESIGN}/`, {}, async (page) => {
