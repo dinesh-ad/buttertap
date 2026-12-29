@@ -5,6 +5,8 @@ The rules for every repository are in
 what is specific here. Pull requests come from collaborators only; ideas are welcome as
 [issues](https://github.com/dinesh-ad/buttertap/issues/new/choose).
 
+**Read [docs/lessons.md](docs/lessons.md) first:** what went wrong here before, and what stops it now.
+
 ## Add a design
 
 1. Make one file, `designs/<kind>/<name>.html`, with its style and script inside and nothing loaded from elsewhere.
@@ -137,7 +139,7 @@ whoever or whatever writes the change.
 2. **Not sure, or is the check wrong?** Stop, change nothing more, and ask in the pull request with the exact message.
 3. **A mistake that no check saw** is mended together with a check that would have stopped it, in the same pull request.
    Break it once on purpose to see that the check does stop it. If a machine cannot judge it, it becomes one line in "What
-   the test cannot judge".
+   the test cannot judge". Either way it gets a row in [docs/lessons.md](docs/lessons.md).
 
 ## Commands
 
