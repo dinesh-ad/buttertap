@@ -86,19 +86,50 @@ function strays(name) {
 }
 
 describe("each design can move into a project", { concurrency: AT_ONCE }, () => {
-  for (const { kind, name } of designs) {
+  for (const { kind, name, title } of designs) {
     const path = `${kind}/${name}.html`;
     test(path, { timeout: 30_000 }, async () => {
       const page = await browser.newPage();
       try {
         await page.goto(`${site.origin}/${path}`);
         const found = await page.evaluate(strays, name);
+        if ((await page.title()) !== title) found.push(`its <title> is not its Name, "${title}"`);
         const { size } = statSync(join(FOLDER, path));
         if (size > LARGEST) found.push(`it is ${Math.ceil(size / 1000)} KB, over 200`);
         assert.deepEqual(
           found.map((fault) => `${path}: ${fault}`),
           [],
         );
+      } finally {
+        await page.close();
+      }
+    });
+  }
+});
+
+/** What moves by itself when the design is shown after its script has run, as in a menu that opens. Runs in the browser. */
+async function movesWhenShown() {
+  document.adoptedStyleSheets = [];
+  const frame = () => new Promise(requestAnimationFrame);
+  await frame();
+  await frame();
+  return document.getAnimations().map((one) => one.transitionProperty ?? one.animationName);
+}
+
+// A frame out of sight has no size, and neither has a closed menu: a script that measures there finds only zeros.
+describe("each design stands still when it is shown late", { concurrency: AT_ONCE }, () => {
+  for (const { kind, name } of designs) {
+    test(`${kind}/${name}`, { timeout: 30_000 }, async () => {
+      const page = await browser.newPage({ reducedMotion: "no-preference" });
+      try {
+        await page.addInitScript(() => {
+          const closed = new CSSStyleSheet();
+          closed.replaceSync("body { display: none }");
+          document.adoptedStyleSheets = [closed];
+        });
+        await page.goto(`${site.origin}/${kind}/${name}.html`);
+        assert.equal(await page.locator("body").isVisible(), false);
+        assert.deepEqual(await page.evaluate(movesWhenShown), []);
       } finally {
         await page.close();
       }

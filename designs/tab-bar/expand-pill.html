@@ -92,9 +92,9 @@ function start(root) {
   const words = tabs.map((tab) => tab.querySelector("span"));
   const isChosen = (tab) => tab.hasAttribute("aria-current");
   let at = tabs.findIndex(isChosen); // -1: the page belongs to no tab
-  let frame = 0;
 
   function place() {
+    if (root.offsetWidth === 0) return; // not shown yet: nothing to measure, and the first picture is right by itself
     const open = words.map((word) => word.offsetLeft + word.offsetWidth);
     tabs.forEach((tab, i) => { tab.style.setProperty("--expand-pill-open", `${open[i]}px`); });
     if (at < 0) return;
@@ -106,12 +106,10 @@ function start(root) {
 
   // The place without a movement: at the start, and from no tab to a tab or back.
   function appear() {
-    cancelAnimationFrame(frame);
     for (const part of [root, ...tabs]) part.style.transition = "none";
     place();
-    frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(moving);
-    });
+    root.getBoundingClientRect(); // takes the place in now: a page that is out of sight draws no frame to wait for
+    moving();
   }
 
   function moving() {
@@ -135,7 +133,8 @@ function start(root) {
   }
 
   for (const tab of tabs) tab.setAttribute("aria-label", tab.textContent.trim());
-  const size = new ResizeObserver(place);
+  // A new size starts no movement, and ends none that is running.
+  const size = new ResizeObserver(() => (root.getAnimations({ subtree: true }).length > 0 ? place() : appear()));
   const watch = new MutationObserver(follow);
   root.addEventListener("click", press);
   for (const part of [root, ...words]) size.observe(part); // a word changes its width when its font comes late
@@ -146,7 +145,6 @@ function start(root) {
     root.removeEventListener("click", press);
     size.disconnect();
     watch.disconnect();
-    cancelAnimationFrame(frame);
     moving();
   };
 }
