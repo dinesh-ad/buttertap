@@ -1,5 +1,7 @@
 import { COPY_AS } from "../lib/copy-as.ts";
+import { recolour } from "../lib/recolour.ts";
 import { Butter } from "./butter.ts";
+import { colour } from "./colour.ts";
 import { form } from "./form.ts";
 
 const SAID_FOR = 3000; // milliseconds that a result stays on the button
@@ -24,6 +26,7 @@ class CopyButton extends HTMLElement {
     const { signal } = this.#ended;
     this.#button.addEventListener("click", () => this.#copy(), { signal });
     form.addEventListener("change", () => this.#rest(), { signal });
+    colour.addEventListener("change", () => this.#rest(), { signal });
     const picture = this.querySelector<SVGSVGElement>(".melt");
     if (picture) this.#butter = new Butter(picture, this.#button, signal);
     this.#rest();
@@ -44,14 +47,17 @@ class CopyButton extends HTMLElement {
     return this.getAttribute("design") ?? "";
   }
 
-  /** What is copied: the file itself, or for shadcn the command that fetches it. */
+  /** What is copied, in the colour that is chosen: the file, or for shadcn the command that fetches it. */
   async #text() {
     const { ending } = COPY_AS[form.value];
-    const address = new URL(`${this.getAttribute("file")}.${ending}`, location.href);
-    if (form.value === "shadcn") return `npx shadcn@latest add ${address}`;
-    const response = await fetch(address);
+    const chosen = colour.value;
+    const file = (one: string) => new URL(`${this.getAttribute("file")}.${one}`, location.href);
+    if (form.value === "shadcn") {
+      return `npx shadcn@latest add ${file(chosen === "original" ? ending : `${chosen}.${ending}`)}`;
+    }
+    const response = await fetch(file(ending));
     if (!response.ok) throw new Error(`status ${response.status}`);
-    return response.text();
+    return recolour(await response.text(), chosen);
   }
 
   // The write starts inside the press, with the text as a promise: Safari refuses one that starts after a wait.
@@ -62,11 +68,25 @@ class CopyButton extends HTMLElement {
     try {
       const blob = text.then((code) => new Blob([code], { type: "text/plain" }));
       await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
-      this.#butter?.pour();
-      this.#say("Copied", `${this.#design} copied: ${title}`);
     } catch {
-      this.#explain(await text.catch(() => null));
+      const code = await text.catch(() => null);
+      if (!code || !this.#copyAsBefore(code)) return this.#explain(code);
     }
+    this.#butter?.pour();
+    this.#say("Copied", `${this.#design} copied: ${title}`);
+  }
+
+  /** The old way to copy. It is allowed in many places that refuse the new one, such as a frame in another site. */
+  #copyAsBefore(code: string) {
+    const field = document.createElement("textarea");
+    field.className = "unseen";
+    field.value = code;
+    this.append(field);
+    field.select();
+    const done = document.execCommand("copy");
+    field.remove();
+    this.#button.focus({ preventScroll: true });
+    return done;
   }
 
   get #note() {

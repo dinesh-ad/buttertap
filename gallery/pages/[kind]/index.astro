@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
 import Cards from "../../components/Cards.astro";
-import FormChoice from "../../components/FormChoice.astro";
+import Choices from "../../components/Choices.astro";
 import Page from "../../components/Page.astro";
 import { designsByKind, words } from "../../lib/catalogue.ts";
 import type { Design } from "../../lib/designs.ts";
@@ -30,7 +30,7 @@ const names = designs.map((design) => design.title).join(", ");
   <div class="top">
     <h1>{title}</h1>
     <p>Small, polished interface designs. Try one, then copy it into your project.</p>
-    <FormChoice />
+    <Choices />
   </div>
   <Cards designs={designs} />
 </Page>

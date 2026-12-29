@@ -431,23 +431,26 @@ h2 {
   text-wrap: pretty;
 }
 /* One width for every sentence, so that the choice stays where it is. */
-form-choice {
-  display: block;
+.choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
   width: 29rem;
   max-width: 100%;
 }
-form-choice fieldset {
+.choices fieldset {
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
-.top > form-choice {
+.top > .choices {
   grid-column: 2;
   grid-row: 1 / span 4;
 }
-form-choice legend {
+.choices legend {
   float: left;
+  width: 5.25rem;
   padding: 0.625rem 0.875rem 0 0;
   color: var(--soft);
 }
@@ -468,6 +471,67 @@ form-choice legend {
   border-radius: 99px;
   background: light-dark(#dcefe5, #0a1a18);
   box-shadow: inset 0 1px 3px var(--shadow);
+}
+/* The colour wheel, laid flat. The drop on it has the colour that is chosen, and is cream when none is. */
+.colours {
+  float: left;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 22rem;
+  max-width: 100%;
+}
+.wheel {
+  --drop: linear-gradient(light-dark(#fff, #cfe0d9), light-dark(#e6f1eb, #9db5ac));
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+.wheel[data-turned] {
+  --drop: radial-gradient(60% 40% at 50% 22%, #ffffffe6, #fff0), oklch(0.8 0.115 var(--angle));
+}
+.wheel::-webkit-slider-runnable-track {
+  height: 0.875rem;
+  border-radius: 99px;
+  background: linear-gradient(to right in oklch longer hue, oklch(0.83 0.1 0), oklch(0.83 0.1 345));
+  box-shadow: inset 0 1px 3px #0003;
+}
+.wheel::-moz-range-track {
+  height: 0.875rem;
+  border-radius: 99px;
+  background: linear-gradient(to right in oklch longer hue, oklch(0.83 0.1 0), oklch(0.83 0.1 345));
+  box-shadow: inset 0 1px 3px #0003;
+}
+.wheel::-webkit-slider-thumb {
+  width: 1.875rem;
+  height: 1.875rem;
+  margin-top: -0.5rem;
+  border: 0;
+  border-radius: 50%;
+  appearance: none;
+  background: var(--drop);
+  box-shadow:
+    inset 0 0 0 2px #fff,
+    inset 0 -4px 5px -3px #0005,
+    0 1px 5px #0006;
+}
+.wheel::-moz-range-thumb {
+  width: 1.875rem;
+  height: 1.875rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--drop);
+  box-shadow:
+    inset 0 0 0 2px #fff,
+    inset 0 -4px 5px -3px #0005,
+    0 1px 5px #0006;
+}
+.wheel:focus-visible {
+  border-radius: 99px;
 }
 /* The mark is a cream key, as the buttons are. It glides to the form that is chosen. */
 .forms::before {
@@ -490,6 +554,17 @@ form-choice legend {
 }
 .forms:has(label:nth-child(4) :checked)::before {
   transform: translateX(300%);
+}
+.pair {
+  float: none;
+  grid-template-columns: 1fr 1fr;
+  width: 10.5rem;
+}
+.pair::before {
+  width: calc(50% - 4px);
+}
+.pair:not(:has(:checked))::before {
+  opacity: 0;
 }
 .forms label {
   display: grid;
@@ -693,7 +768,7 @@ footer {
   .top {
     grid-template-columns: minmax(0, 1fr);
   }
-  .top > form-choice {
+  .top > .choices {
     grid-column: 1;
     grid-row: auto;
     margin-top: 0.75rem;
@@ -890,7 +965,7 @@ footer {
 /* Without JavaScript the designs and their pages are still there, but nothing can be copied or switched. */
 @media (scripting: none) {
   copy-button,
-  form-choice,
+  .choices,
   scheme-switch {
     display: none;
   }

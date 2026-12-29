@@ -5,11 +5,12 @@ import { after, before, describe, test } from "node:test";
 import { AxeBuilder } from "@axe-core/playwright";
 import { preview } from "astro";
 import type { Browser, BrowserContext, BrowserContextOptions, Page } from "playwright-core";
+import { recolour } from "../gallery/lib/recolour.ts";
 import { AT_ONCE, BROWSER, DESKTOP, launch, lines, PHONE, TAGS } from "./browser.ts";
 import { designs } from "./folder.ts";
 
 const DESIGN = "tab-bar/liquid-glass"; // for what the gallery does in the same way with every design
-const TIMEOUT = { timeout: 30_000 };
+const TIMEOUT = { timeout: 60_000 }; // axe reads nine designs on the first page
 
 let site: Awaited<ReturnType<typeof preview>>;
 let browser: Browser;
@@ -67,7 +68,9 @@ describe("the gallery", { concurrency: AT_ONCE }, () => {
         .evaluateAll((frames) =>
           frames.map((f) => [f.getAttribute("src"), f.getAttribute("sandbox")]),
         );
-      const files = designs.map(({ kind, name }) => `/buttertap/designs/${kind}/${name}.html`);
+      const files = designs.map(
+        ({ kind, name }) => `/buttertap/designs/${kind}/${name}.preview.html`,
+      );
       assert.deepEqual(
         shown,
         files.map((file) => [file, "allow-scripts"]),
@@ -108,38 +111,72 @@ describe("the gallery", { concurrency: AT_ONCE }, () => {
     }),
   );
 
-  // One test for all four: every page of a browser shares its clipboard, so two tests that copy disturb each other.
-  test("Copy gives the exact text of each form", TIMEOUT, () =>
+  // One test for all that is copied: every page of a browser shares its clipboard, so two tests would disturb each other.
+  test("Copy gives the exact text of each form, in the chosen colour", TIMEOUT, () =>
     open(`${DESIGN}/`, {}, async (page, context) => {
       if (BROWSER === "chrome")
         await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-      const file = (ending: string) => `designs/${DESIGN}.${ending}`;
-      const texts = {
-        HTML: readFileSync(`dist/${file("html")}`, "utf8"),
-        React: readFileSync(`dist/${file("tsx")}`, "utf8"),
-        Astro: readFileSync(`dist/${file("astro")}`, "utf8"),
-        shadcn: `npx shadcn@latest add ${new URL(`/buttertap/${file("json")}`, page.url())}`,
-      };
-      for (const [form, text] of Object.entries(texts)) {
+      const gives = async (form: string, text: string) => {
         await page.getByText(form, { exact: true }).click();
         await page.getByRole("button", { name: /^Copy/ }).click();
         await page.getByRole("button", { name: "Copied", exact: true }).waitFor();
         assert.equal(await copied(page), text, form);
-      }
+      };
+      const file = (ending: string) => `designs/${DESIGN}.${ending}`;
+      const text = (ending: string) => readFileSync(`dist/${file(ending)}`, "utf8");
+      const command = (ending: string) =>
+        `npx shadcn@latest add ${new URL(`/buttertap/${file(ending)}`, page.url())}`;
+      await gives("HTML", text("html"));
+      await gives("React", text("tsx"));
+      await gives("Astro", text("astro"));
+      await gives("shadcn", command("json"));
+
+      // A design may be there before the script of the page is, and must still get the colour.
+      await page.route("**/_astro/*.js", (r) => void setTimeout(() => r.continue(), 500));
+      await page.reload({ waitUntil: "networkidle" });
+      await page.getByRole("slider", { name: "Any colour" }).fill("150");
+      const react = recolour(text("tsx"), "150");
+      const accent = /--accent: (#\w+)/.exec(react)?.[1];
+      const frame = await (await page.locator("iframe").elementHandle())?.contentFrame();
+      const shows = (wanted: string | undefined) => {
+        const root = document.querySelector(".liquid-glass");
+        return root && getComputedStyle(root).getPropertyValue("--accent") === wanted;
+      };
+      await frame?.waitForFunction(shows, accent);
+      await gives("React", react);
+      await gives("shadcn", command("150.json"));
+      assert.equal(JSON.parse(text("150.json")).files[0].content, react);
     }),
   );
 
-  test("when the browser refuses to copy, the card shows the code", TIMEOUT, () =>
-    open(`${DESIGN}/`, {}, async (page) => {
-      await page.evaluate(() => {
-        navigator.clipboard.write = () => Promise.reject(new Error("refused"));
-      });
-      await page.getByRole("button", { name: /^Copy/ }).click();
-      const code = page.getByRole("textbox", { name: "Code of Liquid glass" });
-      assert.equal(await code.inputValue(), readFileSync(`dist/designs/${DESIGN}.html`, "utf8"));
-      await page.keyboard.press("Escape");
-      assert.equal(await code.count(), 0);
-    }),
+  // An app that shows the page in a window of its own, or a frame in another site, often refuses the modern way only.
+  test(
+    "when the browser refuses to copy, the old way helps, or else the card shows the code",
+    TIMEOUT,
+    () =>
+      open(`${DESIGN}/`, {}, async (page) => {
+        const wanted = readFileSync(`dist/designs/${DESIGN}.html`, "utf8");
+        const press = () => page.getByRole("button", { name: /^(Copy|Copied)/ }).click();
+        // Not the real clipboard: the test above reads that one.
+        const oldWay = (works: boolean) =>
+          page.evaluate((one) => {
+            navigator.clipboard.write = () => Promise.reject(new Error("refused"));
+            document.execCommand = () => {
+              document.documentElement.dataset.copied = String(getSelection());
+              return one;
+            };
+          }, works);
+        await oldWay(true);
+        await press();
+        await page.getByRole("button", { name: "Copied", exact: true }).waitFor();
+        assert.equal(await page.evaluate(() => document.documentElement.dataset.copied), wanted);
+        await oldWay(false);
+        await press();
+        const code = page.getByRole("textbox", { name: "Code of Liquid glass" });
+        assert.equal(await code.inputValue(), wanted);
+        await page.keyboard.press("Escape");
+        assert.equal(await code.count(), 0);
+      }),
   );
 
   test("the Tab key goes through a card in its order, the frame last", TIMEOUT, () =>

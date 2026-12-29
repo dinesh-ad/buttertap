@@ -1,6 +1,6 @@
 ---
 import Cards from "../components/Cards.astro";
-import FormChoice from "../components/FormChoice.astro";
+import Choices from "../components/Choices.astro";
 import Page from "../components/Page.astro";
 import { designsByKind, words } from "../lib/catalogue.ts";
 import { kindPage } from "../lib/links.ts";
@@ -13,7 +13,7 @@ const description =
   <div class="top">
     <h1>Little interactions, silky smooth</h1>
     <p>Small, polished interface designs. Try one, then copy it into your project.</p>
-    <FormChoice />
+    <Choices />
   </div>
   {
     [...designsByKind].map(([kind, designs]) => (
