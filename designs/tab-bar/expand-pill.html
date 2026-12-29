@@ -48,6 +48,7 @@ body {
 }
 .expand-pill button {
   all: unset; box-sizing: border-box; position: relative; z-index: 1; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 23px;
 }
 .expand-pill svg { flex: none; }
@@ -74,6 +75,9 @@ body {
   .expand-pill button span { transition: opacity .15s; }
   .expand-pill [aria-current] { transition: width var(--move), color .25s .15s; }
   .expand-pill [aria-current] span { transition: opacity .35s .21s; }
+  /* A pressed icon gives way a little, in place of the blue flash of a phone. The button keeps its size, so no press is missed. */
+  .expand-pill svg { transition: scale .2s; }
+  .expand-pill button:active svg { scale: .86; }
 }
 </style>
 </head>
@@ -142,6 +146,8 @@ function start(root) {
     for (const other of tabs) other.removeAttribute("aria-current");
     tab.setAttribute("aria-current", "page");
   }, { signal: ended.signal });
+  // An iPhone shows a pressed button (:active) only where something listens to touches.
+  root.addEventListener("touchstart", () => {}, { passive: true, signal: ended.signal });
   for (const part of [root, ...words]) size.observe(part); // a word changes its width when its font comes late
   watch.observe(root, { subtree: true, attributeFilter: ["aria-current"] });
   appear();

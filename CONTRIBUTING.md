@@ -62,6 +62,7 @@ React, Astro and shadcn forms, and counts on these rules.
 | Until the script has placed the mark, the chosen tab or row carries it itself, in plain CSS; `place()` then sets `data-placed`, and does nothing while the design has no size | The first picture is right too, on a slow connection, in a page made on a server and in a menu that is still closed |
 | Nothing moves by itself when a design comes into sight, its menu opens or its size changes * | A browser gives a page out of sight no size, so a mark placed there would slide in later |
 | Movement stands in `@media (prefers-reduced-motion: no-preference)` *, and there is no `!important` * | Whoever asks for less movement gets none, and a project can still change every rule |
+| Buttons and links have `-webkit-tap-highlight-color: transparent` *, and show a press in the design's own way without getting smaller, unless less movement is asked for | A phone lays a blue box over what is tapped, and a button that shrinks under the pointer can miss the press. A style with `:active` needs a listener for `touchstart` *, or an iPhone never shows it |
 | A picture is put inside the file and kept small, and no image file is committed for a design (the gallery and the README have their own); a file is at most 200 KB * | One file is the whole design, and git keeps every old version for ever |
 
 ### Colours

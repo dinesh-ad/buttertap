@@ -50,6 +50,7 @@ body {
 }
 .liquid-glass button {
   all: unset; box-sizing: border-box; position: relative; z-index: 1; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 23px;
 }
 .liquid-glass svg { flex: none; }
@@ -76,6 +77,9 @@ body {
   /* The back edge must never overshoot: on a long way the drop would shrink to nothing. */
   .liquid-glass[data-way="on"] { transition: --liquid-glass-r var(--first), --liquid-glass-l var(--last); }
   .liquid-glass[data-way="back"] { transition: --liquid-glass-l var(--first), --liquid-glass-r var(--last); }
+  /* A pressed icon gives way a little, in place of the blue flash of a phone. The button keeps its size, so no press is missed. */
+  .liquid-glass svg { transition: scale .2s; }
+  .liquid-glass button:active svg { scale: .86; }
 }
 </style>
 </head>
@@ -149,6 +153,8 @@ function start(root) {
     for (const other of tabs) other.removeAttribute("aria-current");
     tab.setAttribute("aria-current", "page");
   }, { signal: ended.signal });
+  // An iPhone shows a pressed button (:active) only where something listens to touches.
+  root.addEventListener("touchstart", () => {}, { passive: true, signal: ended.signal });
   size.observe(root);
   watch.observe(root, { subtree: true, attributeFilter: ["aria-current"] });
   appear();
