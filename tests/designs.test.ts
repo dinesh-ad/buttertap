@@ -210,6 +210,8 @@ function atTheEnd() {
     getComputedStyle(one).getPropertyValue("-webkit-tap-highlight-color");
   if (flash(link) !== flash(document.body))
     found.push("the link has not the page's own sign of a press");
+  if (Number(root.querySelector("p")?.getBoundingClientRect().left) < 0)
+    found.push("a line longer than the window loses its beginning");
   if (Math.round(left) > 40) found.push("content cannot be as wide as the background");
   const before = JSON.stringify(root.dataset);
   link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); // as a key does: without a place
