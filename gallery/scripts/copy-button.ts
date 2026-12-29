@@ -62,11 +62,25 @@ class CopyButton extends HTMLElement {
     try {
       const blob = text.then((code) => new Blob([code], { type: "text/plain" }));
       await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
-      this.#butter?.pour();
-      this.#say("Copied", `${this.#design} copied: ${title}`);
     } catch {
-      this.#explain(await text.catch(() => null));
+      const code = await text.catch(() => null);
+      if (!code || !this.#copyAsBefore(code)) return this.#explain(code);
     }
+    this.#butter?.pour();
+    this.#say("Copied", `${this.#design} copied: ${title}`);
+  }
+
+  /** The old way to copy. It is allowed in many places that refuse the new one, such as a frame in another site. */
+  #copyAsBefore(code: string) {
+    const field = document.createElement("textarea");
+    field.className = "unseen";
+    field.value = code;
+    this.append(field);
+    field.select();
+    const done = document.execCommand("copy");
+    field.remove();
+    this.#button.focus({ preventScroll: true });
+    return done;
   }
 
   get #note() {

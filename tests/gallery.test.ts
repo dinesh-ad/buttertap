@@ -129,17 +129,34 @@ describe("the gallery", { concurrency: AT_ONCE }, () => {
     }),
   );
 
-  test("when the browser refuses to copy, the card shows the code", TIMEOUT, () =>
-    open(`${DESIGN}/`, {}, async (page) => {
-      await page.evaluate(() => {
-        navigator.clipboard.write = () => Promise.reject(new Error("refused"));
-      });
-      await page.getByRole("button", { name: /^Copy/ }).click();
-      const code = page.getByRole("textbox", { name: "Code of Liquid glass" });
-      assert.equal(await code.inputValue(), readFileSync(`dist/designs/${DESIGN}.html`, "utf8"));
-      await page.keyboard.press("Escape");
-      assert.equal(await code.count(), 0);
-    }),
+  // An app that shows the page in a window of its own, or a frame in another site, often refuses the modern way only.
+  test(
+    "when the browser refuses to copy, the old way helps, or else the card shows the code",
+    TIMEOUT,
+    () =>
+      open(`${DESIGN}/`, {}, async (page) => {
+        const wanted = readFileSync(`dist/designs/${DESIGN}.html`, "utf8");
+        const press = () => page.getByRole("button", { name: /^(Copy|Copied)/ }).click();
+        // Not the real clipboard: the test above reads that one.
+        const oldWay = (works: boolean) =>
+          page.evaluate((one) => {
+            navigator.clipboard.write = () => Promise.reject(new Error("refused"));
+            document.execCommand = () => {
+              document.documentElement.dataset.copied = String(getSelection());
+              return one;
+            };
+          }, works);
+        await oldWay(true);
+        await press();
+        await page.getByRole("button", { name: "Copied", exact: true }).waitFor();
+        assert.equal(await page.evaluate(() => document.documentElement.dataset.copied), wanted);
+        await oldWay(false);
+        await press();
+        const code = page.getByRole("textbox", { name: "Code of Liquid glass" });
+        assert.equal(await code.inputValue(), wanted);
+        await page.keyboard.press("Escape");
+        assert.equal(await code.count(), 0);
+      }),
   );
 
   test("the Tab key goes through a card in its order, the frame last", TIMEOUT, () =>
