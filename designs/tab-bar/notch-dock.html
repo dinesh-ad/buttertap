@@ -93,9 +93,9 @@ function start(root) {
   const tabs = [...root.querySelectorAll("button")];
   const isChosen = (tab) => tab.hasAttribute("aria-current");
   let at = tabs.findIndex(isChosen); // -1: the page belongs to no tab
-  let frame = 0;
 
   function place() {
+    if (root.offsetWidth === 0) return; // not shown yet: nothing to measure, and the first picture is right by itself
     if (at < 0) return;
     const { offsetLeft: left, offsetWidth: width } = tabs[at];
     root.style.setProperty("--notch-dock-l", `${left}px`);
@@ -106,12 +106,10 @@ function start(root) {
 
   // The place without a movement: at the start, and from no tab to a tab or back.
   function appear() {
-    cancelAnimationFrame(frame);
     root.style.transition = "none";
     place();
-    frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => { root.style.transition = ""; });
-    });
+    root.getBoundingClientRect(); // takes the place in now: a page that is out of sight draws no frame to wait for
+    root.style.transition = "";
   }
 
   function follow() {
@@ -131,7 +129,8 @@ function start(root) {
     tab.setAttribute("aria-current", "page");
   }
 
-  const size = new ResizeObserver(place);
+  // A new size starts no movement, and ends none that is running.
+  const size = new ResizeObserver(() => (root.getAnimations({ subtree: true }).length > 0 ? place() : appear()));
   const watch = new MutationObserver(follow);
   root.addEventListener("click", press);
   size.observe(root);
@@ -142,7 +141,6 @@ function start(root) {
     root.removeEventListener("click", press);
     size.disconnect();
     watch.disconnect();
-    cancelAnimationFrame(frame);
     root.style.transition = "";
   };
 }

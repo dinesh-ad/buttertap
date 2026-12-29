@@ -122,10 +122,10 @@ function start(root) {
   const isChosen = (row) => row.hasAttribute("aria-current");
   let at = rows.findIndex(isChosen); // -1: no row is chosen
   let byKey = false;
-  let frame = 0;
   let timer = 0;
 
   function place() {
+    if (root.offsetWidth === 0) return; // not shown yet: nothing to measure, and the first picture is right by itself
     rest();
     if (at < 0) return;
     const { offsetTop: top, offsetHeight: height } = rows[at].parentElement;
@@ -136,12 +136,10 @@ function start(root) {
 
   // The place without a movement: at the start, after a key, and from no row to a row or back.
   function appear() {
-    cancelAnimationFrame(frame);
     root.style.transition = list.style.transition = "none";
     place();
-    frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => { root.style.transition = list.style.transition = ""; });
-    });
+    root.getBoundingClientRect(); // takes the place in now: a page that is out of sight draws no frame to wait for
+    root.style.transition = list.style.transition = "";
   }
 
   function follow() {
@@ -187,7 +185,8 @@ function start(root) {
     rest();
   }
 
-  const size = new ResizeObserver(place);
+  // A new size starts no movement, and ends none that is running.
+  const size = new ResizeObserver(() => (root.getAnimations({ subtree: true }).length > 0 ? place() : appear()));
   const watch = new MutationObserver(() => { follow(); byKey = false; });
   list.addEventListener("click", press);
   root.addEventListener("pointermove", near);
@@ -204,7 +203,6 @@ function start(root) {
     delete root.dataset.near;
     size.disconnect();
     watch.disconnect();
-    cancelAnimationFrame(frame);
     root.style.transition = list.style.transition = "";
   };
 }
