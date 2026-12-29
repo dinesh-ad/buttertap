@@ -19,6 +19,9 @@ function make(tag, properties = {}, ...children) {
   return element;
 }
 
+/** A copy of a <template> in the page. */
+const part = (id) => document.getElementById(id).content.cloneNode(true);
+
 const words = (kind) => kind[0].toUpperCase() + kind.slice(1).replaceAll("-", " ");
 const address = ({ kind, name }) => `#${kind}/${name}`;
 const file = ({ kind, name }) => `designs/${kind}/${name}.html`;
@@ -108,17 +111,28 @@ async function copy(design, button, actions) {
 }
 
 function say(button, word, sentence) {
-  button.textContent = word;
+  const label = button.querySelector(".label");
+  button.calm ??= [...label.childNodes]; // what it says otherwise
+  label.replaceChildren(word);
+  button.dataset.said = word;
   status.textContent = sentence;
   clearTimeout(button.timer);
   button.timer = setTimeout(() => {
-    button.textContent = "Copy code";
+    label.replaceChildren(...button.calm);
+    delete button.dataset.said;
     status.textContent = "";
   }, 3000);
 }
 
+const unseen = (text) => make("span", { className: "unseen", textContent: ` ${text}` });
+
+/** The face of a button or link: it stands on an edge and goes down under a press (gallery.css). */
+const face = (icon, ...label) => make("span", { className: "face" }, part(icon), ...label);
+
 function copyButton(design, actions) {
-  const button = make("button", { type: "button", textContent: "Copy code" });
+  const button = make("button", { type: "button", className: "key butter" });
+  const label = make("span", { className: "label" }, "Copy code", unseen(design.title));
+  button.append(part("melt"), face("copy-icon", label));
   button.addEventListener("click", () => copy(design, button, actions));
   return button;
 }
@@ -134,8 +148,8 @@ function about({ description, schemes }) {
 /** One design in the list. Its links come before its frame, so that a keyboard can pass the frame by. */
 function card(design) {
   const heading = make("h2", { textContent: design.title, tabIndex: -1 });
-  const open = make("a", { href: address(design), textContent: "Open full size" });
-  open.append(make("span", { className: "unseen", textContent: ` ${design.title}` }));
+  const open = make("a", { href: address(design), className: "key" });
+  open.append(face("open-icon", "Open full size", unseen(design.title)));
   const skip = make("a", {
     className: "skip",
     href: `#${design.kind}`,
@@ -163,8 +177,8 @@ function showKind(kind) {
 
 function showDesign(design) {
   const heading = make("h1", { textContent: design.title, tabIndex: -1 });
-  const back = make("a", { className: "back", href: `#${design.kind}` });
-  back.textContent = `All designs: ${words(design.kind)}`;
+  const back = make("a", { className: "key back", href: `#${design.kind}` });
+  back.append(face("back-icon", `All designs: ${words(design.kind)}`));
   const actions = make("div", { className: "actions" });
   actions.append(copyButton(design, actions));
   main.replaceChildren(back, heading, about(design), actions, makeStage(design));

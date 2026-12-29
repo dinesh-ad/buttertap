@@ -39,7 +39,7 @@ reasons behind this repository are in [docs/decisions](docs/decisions).
 ## Licence and credit
 
 Free for any project, commercial ones too, under the [MIT licence](LICENSE). It asks one thing: **keep the comment at the top of
-a design**, which names the author and the licence. The icons in the designs are from
+a design**, which names the author and the licence. The icons in the designs and the gallery are from
 [Lucide](https://github.com/lucide-icons/lucide), under [ISC](LICENSES/ISC.txt), and [REUSE.toml](REUSE.toml) names the
 licences of the few copied scripts.
 
