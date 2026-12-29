@@ -1,7 +1,7 @@
 # No version per framework
 
 Date: 2026-12-28
-Status: accepted
+Status: replaced by [Other forms of a design, made from its one file](2026-12-29-other-forms-made-from-the-one-file.md)
 
 ## Context
 

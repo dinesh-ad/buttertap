@@ -34,8 +34,8 @@ So the repository stays public.
 | Where in Settings | Set to |
 |---|---|
 | General, Features | Issues on; Wikis, Projects, Discussions and Sponsorships off |
-| General, Social preview | The picture `gallery/site/share.jpg` |
-| The About box on the front page | The gallery's address, and topics |
+| General, Social preview | The picture `gallery/public/share.jpg` |
+| The About box on the front page | The gallery's address, and topics: what the designs are, and what they can be copied for (`typescript`, `react`, `astro`, `shadcn`, `tailwindcss`) |
 | General, Pull requests | Created by collaborators only; merge commits only; head branches are deleted after a merge |
 | Rulesets, `main` | A pull request with one approval, and the checks that [CONTRIBUTING.md](../CONTRIBUTING.md) names; no force-push, no deletion |
 | Environments, `github-pages` | Only `main` deploys; administrators cannot bypass it |

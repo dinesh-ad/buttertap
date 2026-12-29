@@ -10,11 +10,13 @@ what is specific here. Pull requests come from collaborators only; ideas are wel
 1. Make one file, `designs/<kind>/<name>.html`, with its style and script inside and nothing loaded from elsewhere.
    Use lowercase words with hyphens. The name says what is special about the design, never a number.
 2. Put the comment below after the `<title>`.
-3. Run `corepack pnpm start` and look at the design at http://localhost:4173, on a narrow window too.
-4. Run `corepack pnpm run check` and `corepack pnpm test`. The design needs no test of its own.
+3. Run `corepack pnpm start` and look at the design at http://localhost:4321/buttertap/, on a narrow window too. The page
+   shows a saved change at once.
+4. Run `corepack pnpm run check` and `corepack pnpm test`. The design needs no test of its own, and its React, Astro and
+   shadcn forms are made from it by the build.
 5. Go through "What the test cannot judge", then commit.
 
-A kind that is higher than the gallery's 15rem gets its own height in `gallery/site/gallery.css`, as `panel` has.
+A kind that is higher than the gallery's 15rem gets its own height in `gallery/styles/gallery.css`, as `panel` has.
 
 An idea may come from anywhere. The code, pictures, logos and text are our own, or have a licence that allows the use;
 the comment then names the holder and the licence too, and its text goes into `LICENSES/`.
@@ -43,7 +45,8 @@ kind and the address come from the file's place, so the comment does not repeat 
 
 ### So that it can move into a project
 
-`<name>` is the file's name. The test checks the rules marked with a star.
+`<name>` is the file's name. The build and the test check the rules marked with a star. `gallery/lib/forms.ts` makes the
+React, Astro and shadcn forms, and counts on these rules.
 
 | Rule | Why |
 |---|---|
@@ -51,12 +54,14 @@ kind and the address come from the file's place, so the comment does not repeat 
 | Every selector in the design's style begins with `.<name>`, and every class inside with `<name>-` * | A project often has its own `.copy` or `.dot`, and its own look for `*` and `body` |
 | `@property` names begin with `--<name>-`, `@keyframes` names with `<name>` * | Both count for the whole page |
 | The root has its own font, text colour and `width: fit-content` | It takes nothing from the page, and does not stretch across it |
-| The main colours stand first in the root's rule: `--text`, `--soft` (quieter words), `--bar`, `--edge`, `--shadow`, `--accent-from`, `--accent`, `--accent-to`, `--mark`, `--on-accent` and, for the magnifier, `--lens`, each only where it is used | Fitting it to a project takes minutes |
+| The root's rule begins with `/* Your colours: change these lines. */` *, and the main colours stand under it: `--text`, `--soft` (quieter words), `--bar`, `--edge`, `--shadow`, `--accent-from`, `--accent`, `--accent-to`, `--mark`, `--on-accent` and, for the magnifier, `--lens`, each only where it is used | Fitting it to a project takes minutes |
 | The script is one function, `start(root)`, which returns a function that stops everything it started; the last line calls it for every element with the class | Two on one page both work, and React starts, stops and starts again |
+| The script is plain JavaScript that also passes the strictest TypeScript check once `root` is an `HTMLElement` * | The React and Astro forms are the same script, with that one type added |
+| An element without an end tag is closed with `/>`, as in `<path d="..." />` * | JSX asks for it |
 | `aria-current` says which tab or row is chosen, and the design follows it, also when none has it | A project sets it, for tabs from the page's address |
 | Until the script has placed the mark, the chosen tab or row carries it itself, in plain CSS; `place()` then sets `data-placed`, and does nothing while the design has no size | The first picture is right too, on a slow connection, in a page made on a server and in a menu that is still closed |
-| Nothing moves by itself when a design comes into sight or its menu opens *, or when its size changes | A browser gives a page out of sight no size, so a mark placed there would slide in later |
-| Movement stands in `@media (prefers-reduced-motion: no-preference)`, and there is no `!important` | Whoever asks for less movement gets none, and a project can still change every rule |
+| Nothing moves by itself when a design comes into sight, its menu opens or its size changes * | A browser gives a page out of sight no size, so a mark placed there would slide in later |
+| Movement stands in `@media (prefers-reduced-motion: no-preference)` *, and there is no `!important` * | Whoever asks for less movement gets none, and a project can still change every rule |
 | A picture is put inside the file and kept small, and no image file is committed for a design (the gallery and the README have their own); a file is at most 200 KB * | One file is the whole design, and git keeps every old version for ever |
 
 ### Colours
@@ -103,19 +108,40 @@ for accessibility, cannot judge these either. Look at them yourself:
 - two on one page: do both work, each for itself?
 - start, stop and start again: is nothing there twice?
 
+## When a check stops you
+
+The rules above are not only text: a check stops what breaks them and says what is wrong. It is the same for everyone,
+whoever or whatever writes the change.
+
+| Where | What it stops |
+|---|---|
+| At a commit, on your computer | A wrong type, a lint fault, a secret, a private name, a missing licence, a dead link between files |
+| `corepack pnpm test` | A design that breaks a rule with a star, a form that does not pass as TypeScript, a gallery that does not work |
+| On the pull request | The same on a clean computer, without the private names, whose list is only on yours. Also packages with known weaknesses, an author who is not approved, and a dash or a link to an unknown site in the title or the description |
+
+1. **Read the message, and mend the cause.** Never switch a check off, weaken it or go round it (`--no-verify`).
+2. **Not sure, or is the check wrong?** Stop, change nothing more, and ask in the pull request with the exact message.
+3. **A mistake that no check saw** is mended together with a check that would have stopped it, in the same pull request.
+   Break it once on purpose to see that the check does stop it. If a machine cannot judge it, it becomes one line in "What
+   the test cannot judge".
+
 ## Commands
 
 | To | Run |
 |---|---|
 | Install the tools | `uv sync --locked` and `corepack pnpm install --frozen-lockfile` |
 | Install the git hooks | `uv run --locked pre-commit install` |
-| Build and see the gallery | `corepack pnpm start`, then open http://localhost:4173 |
-| Test every design and the gallery | `corepack pnpm test` (needs Chrome; `CHROME` names another) |
+| See the gallery while you work | `corepack pnpm start`, then open http://localhost:4321/buttertap/ |
+| Build the gallery and test it with every design | `corepack pnpm test` (needs Chrome; `CHROME` names another) |
 | The same in another browser, if Playwright's is installed | `BROWSER=firefox corepack pnpm test`, or `webkit` |
-| Lint everything, and format the gallery and the tests | `corepack pnpm exec biome check --write .` |
+| Check the types, the format and the lint rules | `corepack pnpm run check` |
+| Format the gallery and the tests | `corepack pnpm exec biome check --write .` |
 | Run the Python tests | `uv run --locked pytest` |
 | Run every check of a commit | `uv run --locked pre-commit run --all-files` |
 | Run the checks of a push | `uv run --locked pre-commit run --hook-stage pre-push --all-files` |
+
+A script in `package.json` calls its tool and never `pnpm`: only corepack is there, on GitHub too, and it does not put `pnpm`
+on the PATH.
 
 The hooks need `uv`, `gitleaks` and `lychee` on PATH, libmagic for `reuse`, and Node 24 with corepack.
 
