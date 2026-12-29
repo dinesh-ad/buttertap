@@ -3,6 +3,7 @@
 import { statSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { delimiter, join } from "node:path";
+import type { AxeResults } from "axe-core";
 import { chromium, firefox, webkit } from "playwright-core";
 
 export const BROWSER = process.env.BROWSER ?? "chrome";
@@ -34,7 +35,7 @@ export function launch() {
 }
 
 /** Each axe finding in one line. */
-export function lines({ violations }) {
+export function lines({ violations }: AxeResults) {
   return violations.flatMap(({ id, helpUrl, nodes }) =>
     nodes.map(({ target }) => `axe ${id}: ${target.join(" ")}: ${helpUrl}`),
   );

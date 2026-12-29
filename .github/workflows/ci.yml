@@ -75,8 +75,9 @@ jobs:
       - name: Tests
         run: uv run --locked pytest
 
-  # Biome, then every design and the gallery in a browser (tests/designs.test.mjs, tests/gallery.test.mjs). Chrome is
-  # the runner's own, through playwright-core, with no browser download.
+  # The types and Biome, then the built gallery: the types of the React files, and every design and the gallery in a
+  # browser (tests/designs.test.ts, tests/gallery.test.ts). Chrome is the runner's own, through playwright-core, with no
+  # browser download.
   gallery:
     name: Gallery
     runs-on: ubuntu-latest
@@ -96,7 +97,7 @@ jobs:
       # corepack runs the pnpm that package.json names and checks its sha512.
       - name: Install
         run: corepack pnpm install --frozen-lockfile
-      - name: Format and lint
+      - name: Types, format and lint
         run: corepack pnpm run check
       - name: Every design and the gallery in Chrome
         run: corepack pnpm test

@@ -1,0 +1,18 @@
+---
+// A design, live. Its script runs in an origin of its own, and the browser loads it when it comes near.
+import type { Design } from "../lib/designs.ts";
+import { fileOf } from "../lib/links.ts";
+
+type Props = Pick<Design, "kind" | "name" | "title" | "only">;
+const { kind, name, title, only } = Astro.props;
+---
+
+<div class="stage" data-kind={kind}>
+  <p>Loading</p>
+  <iframe
+    src={`${fileOf({ kind, name })}.html`}
+    title={`${title}, live`}
+    sandbox="allow-scripts"
+    loading="lazy"
+    data-only={only}></iframe>
+</div>

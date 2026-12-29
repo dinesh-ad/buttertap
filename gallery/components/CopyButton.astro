@@ -1,0 +1,36 @@
+---
+// The butter button. scripts/copy-button.ts gives it its words and its work.
+import { behind, DRIPS, FACE, outline, STILL, shine, surface, under, WIDTH } from "../lib/butter.ts";
+import type { Design } from "../lib/designs.ts";
+import { fileOf } from "../lib/links.ts";
+import Icon from "./Icon.astro";
+
+type Props = Pick<Design, "kind" | "name" | "title">;
+const { title } = Astro.props;
+const shape = DRIPS.map((drip) => outline(drip, drip.rest)).join("");
+const light = DRIPS.map((drip) => shine(drip, drip.rest)).join("");
+---
+
+<copy-button design={title} file={fileOf(Astro.props)}>
+  <button type="button" class="key butter">
+    <svg class="melt" width={WIDTH} height="40" viewBox={`0 0 ${WIDTH} 40`} aria-hidden="true">
+      <path class="melt-shape melt-edge" d={shape}></path>
+      <circle opacity="0"></circle>
+      <circle opacity="0"></circle>
+      <circle opacity="0"></circle>
+      <path class="melt-shape" d={shape}></path>
+      <path class="melt-shine" d={light}></path>
+    </svg>
+    <span class="face">
+      <svg class="liquid" viewBox={`0 0 ${FACE.width} ${FACE.height}`} preserveAspectRatio="none" aria-hidden="true">
+        <path class="liquid-behind" d={under(surface(behind(STILL)))}></path>
+        <path class="liquid-front" d={under(surface(STILL))}></path>
+        <path class="liquid-light" d={surface(STILL)}></path>
+      </svg>
+      <Icon name="copy" />
+      <span class="label">Copy<span class="unseen">{` ${title}`}</span></span>
+    </span>
+  </button>
+</copy-button>
+
+<script src="../scripts/copy-button.ts"></script>

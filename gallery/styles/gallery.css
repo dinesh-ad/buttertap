@@ -10,6 +10,14 @@
   --shadow: light-dark(#14302a1f, #0006);
   --side: 1rem;
 }
+[data-scheme="light"],
+[data-only="light"] {
+  color-scheme: light;
+}
+[data-scheme="dark"],
+[data-only="dark"] {
+  color-scheme: dark;
+}
 * {
   box-sizing: border-box;
 }
@@ -31,6 +39,7 @@ a {
 }
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
@@ -81,6 +90,15 @@ nav a {
   display: inline-block;
   padding: 0.5rem 0;
 }
+/* Over the card, so that nothing moves when it appears. */
+.skip:focus {
+  position: absolute;
+  top: 0.75rem;
+  right: 0;
+  padding-inline: 0.75rem;
+  border-radius: 99px;
+  background: var(--raised);
+}
 nav a:hover {
   color: var(--ink);
 }
@@ -128,15 +146,50 @@ button {
     inset 0 2px 0 light-dark(#fff, #ffffff1f);
 }
 .butter .face {
+  position: relative;
+  isolation: isolate;
   min-width: 9.25rem;
+}
+/* The rim and the gloss lie over the liquid. */
+.butter .face::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(64% 42% at 50% 4%, #ffffffb3, #fff0), linear-gradient(#fff0 45%, #e9a80a4d);
+  box-shadow:
+    inset 0 0 0 1px var(--rim),
+    inset 0 2px 0 #fff,
+    inset 0 -4px 6px -3px #b87f00a6;
+  content: "";
+}
+/* The butter inside the key: lib/butter.ts has its shape too. */
+.liquid {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.liquid-behind {
+  fill: #ffe07a;
+}
+.liquid-front {
+  fill: #f7c733;
+}
+.liquid-light {
+  fill: none;
+  stroke: #fffbe0;
+  stroke-width: 1.5;
 }
 .key:active .face {
   transform: translateY(4px);
 }
 .butter {
-  --face:
-    radial-gradient(70% 60% at 50% 0, #ffffffd9, #fff0),
-    linear-gradient(#fff3bf, #fbdc6a 50%, #f1c232);
+  --face: linear-gradient(#fffbe9, #fff0b8);
   --edge: #c8930b;
   --rim: #d9a514;
   --on: #4a3500;
@@ -165,32 +218,30 @@ button {
   stroke-dashoffset: 0;
   opacity: 1;
 }
-/* The drip hides behind the key and comes out under a pointer, or when the code is copied. */
+/* The butter that hangs from the key: lib/butter.ts has its shape, scripts/butter.ts lets it flow. */
 .melt {
   position: absolute;
   z-index: -1;
-  right: 1.375rem;
-  bottom: -24px;
-  width: 30px;
-  height: 30px;
+  top: calc(100% - 5px);
+  left: 50%;
+  margin-left: -58px;
   overflow: visible;
   fill: #f1c232;
-  filter: drop-shadow(0 2px 0 #c8930b);
   pointer-events: none;
 }
-.melt-drip {
-  transform: translateY(-34px);
+/* Not over the words that say why a copy failed. */
+.actions:has(.note) .melt {
+  display: none;
 }
-.melt-drop {
-  opacity: 0;
+.melt-edge {
+  fill: #c8930b;
+  translate: 0 2px;
 }
-[data-said="Copied"] .melt-drip {
-  transform: none;
-}
-@media (hover: hover) {
-  .butter:hover .melt-drip {
-    transform: none;
-  }
+.melt-shine {
+  fill: none;
+  stroke: #fffc;
+  stroke-width: 1.75;
+  stroke-linecap: round;
 }
 @media (forced-colors: active) {
   .key {
@@ -225,13 +276,16 @@ button {
 }
 
 /* The switch between light and dark. A pat of butter is the sun; it rolls over the sky and cools into the moon. */
+scheme-switch {
+  flex: none;
+  margin-left: auto;
+}
 .sky {
   position: relative;
   isolation: isolate;
-  flex: none;
+  display: block;
   width: 84px;
   height: 44px;
-  margin-left: auto;
   padding: 0;
   overflow: clip;
   border-radius: 22px;
@@ -312,25 +366,25 @@ button {
   width: 6px;
   height: 6px;
 }
-.sky[aria-checked="true"] .sky-night {
+[data-scheme="dark"] .sky .sky-night {
   opacity: 1;
 }
-.sky[aria-checked="true"] .sky-stars {
+[data-scheme="dark"] .sky .sky-stars {
   transform: none;
   opacity: 1;
 }
-.sky[aria-checked="true"] .sky-clouds {
+[data-scheme="dark"] .sky .sky-clouds {
   transform: translateY(34px);
   opacity: 0;
 }
-.sky[aria-checked="true"] .sky-knob {
+[data-scheme="dark"] .sky .sky-knob {
   transform: translateX(40px);
   box-shadow:
     0 0 0 1.5px #e9e6ff,
     0 0 0 9px #ffffff1a,
     0 0 0 18px #ffffff12;
 }
-.sky[aria-checked="true"] .sky-moon {
+[data-scheme="dark"] .sky .sky-moon {
   opacity: 1;
   rotate: 0deg;
 }
@@ -360,6 +414,105 @@ h2 {
   font-weight: 650;
   line-height: 1.3;
 }
+/* What this is, and in which form to copy it. */
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0.5rem 3rem;
+}
+.top > * {
+  grid-column: 1;
+  justify-self: start;
+}
+.top > p {
+  max-width: 65ch;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+/* One width for every sentence, so that the choice stays where it is. */
+form-choice {
+  display: block;
+  width: 29rem;
+  max-width: 100%;
+}
+form-choice fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.top > form-choice {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+}
+form-choice legend {
+  float: left;
+  padding: 0.625rem 0.875rem 0 0;
+  color: var(--soft);
+}
+.form-about {
+  clear: both;
+  padding-top: 0.5rem;
+  color: var(--soft);
+}
+.forms {
+  position: relative;
+  isolation: isolate;
+  float: left;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 22rem;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 99px;
+  background: light-dark(#dcefe5, #0a1a18);
+  box-shadow: inset 0 1px 3px var(--shadow);
+}
+/* The mark is a cream key, as the buttons are. It glides to the form that is chosen. */
+.forms::before {
+  position: absolute;
+  z-index: -1;
+  inset: 4px auto 4px 4px;
+  width: calc(25% - 2px);
+  border-radius: 99px;
+  background: linear-gradient(light-dark(#fff, #35605a), light-dark(#f1faf5, #274a45));
+  box-shadow:
+    inset 0 0 0 1px light-dark(#c9dfd4, #4a7068),
+    0 2px 0 light-dark(#bcd6c9, #000);
+  content: "";
+}
+.forms:has(label:nth-child(2) :checked)::before {
+  transform: translateX(100%);
+}
+.forms:has(label:nth-child(3) :checked)::before {
+  transform: translateX(200%);
+}
+.forms:has(label:nth-child(4) :checked)::before {
+  transform: translateX(300%);
+}
+.forms label {
+  display: grid;
+  place-items: center;
+  min-height: 2.25rem;
+  border-radius: 99px;
+  color: var(--soft);
+  font-weight: 600;
+  cursor: pointer;
+}
+.forms label:hover,
+.forms label:has(:checked) {
+  color: var(--ink);
+}
+.forms label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.forms input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
 /* Beside another card a frame is wider than 560 px, so that a design shows its desktop form there. */
 .designs {
   display: grid;
@@ -368,6 +521,21 @@ h2 {
   margin: 2rem 0 0;
   padding: 0;
   list-style: none;
+}
+.group {
+  margin-top: 2.5rem;
+}
+.group > .designs {
+  margin-top: 1rem;
+}
+.group > h2 {
+  font-size: 1.5rem;
+}
+.group > h2 a {
+  text-decoration: none;
+}
+.group > h2 a:hover {
+  text-decoration: underline;
 }
 /* Each part takes a row of the grid, so that the frames of one row stand side by side at one height. The corners are
    nested: the card's 28 px less its 10 px of padding are the frame's 18 px. */
@@ -386,11 +554,15 @@ h2 {
 .designs > li > :not(.stage) {
   margin-inline: 0.875rem;
 }
-.designs h2 {
+.design-name {
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.3;
   margin-top: 0.75rem;
 }
 .about {
   max-width: 65ch;
+  text-wrap: pretty;
   margin-top: 0.25rem;
   color: var(--soft);
 }
@@ -405,14 +577,36 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  align-content: start;
   gap: 0.75rem;
   padding: 0.875rem 0 1rem;
 }
-.code {
+.note {
   flex-basis: 100%;
   margin-top: 0.75rem; /* room for the drip */
 }
-.code textarea {
+.note {
+  position: relative;
+}
+.note p {
+  padding-right: 3rem;
+}
+.shut {
+  position: absolute;
+  top: -0.375rem;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 99px;
+  background: none;
+  color: var(--soft);
+}
+.shut:hover {
+  color: var(--ink);
+}
+.note textarea {
   display: block;
   width: 100%;
   height: 10rem;
@@ -451,23 +645,13 @@ h2 {
   width: 100%;
   height: 100%;
   border: 0;
-  visibility: hidden;
-}
-.stage.ready iframe {
-  visibility: visible;
-}
-.stage.ready p {
-  display: none;
 }
 .stage:focus-within {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 .back {
-  margin-bottom: 0.75rem;
-}
-.full .about {
-  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
 }
 .full .stage {
   border-radius: 28px;
@@ -505,6 +689,16 @@ footer {
     border-radius: 22px;
   }
 }
+@media (max-width: 60rem) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .top > form-choice {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 0.75rem;
+  }
+}
 @media (min-width: 60rem) {
   :root {
     --side: 2rem;
@@ -529,14 +723,14 @@ footer {
 
 /* Only for people who have not asked for less movement. */
 @media (prefers-reduced-motion: no-preference) {
-  .neck {
+  [data-melts] .neck {
     animation: neck 2s 0.3s backwards cubic-bezier(0.5, 0, 0.1, 1);
   }
-  .drip {
+  [data-melts] .drip {
     animation: drip 2s 0.3s backwards cubic-bezier(0.5, 0, 0.1, 1);
   }
-  .neck.long,
-  .drip.long {
+  [data-melts] .neck.long,
+  [data-melts] .drip.long {
     animation-delay: 0.6s;
   }
   .face {
@@ -546,8 +740,8 @@ footer {
   .key:active .face {
     transition-duration: 0.09s;
   }
-  .melt-drip {
-    transition: transform 0.55s cubic-bezier(0.4, 0, 0.1, 1);
+  .forms::before {
+    transition: transform 0.45s cubic-bezier(0.4, 0, 0.1, 1);
   }
   .icon * {
     transition: translate 0.3s cubic-bezier(0.3, 0, 0.1, 1);
@@ -562,9 +756,6 @@ footer {
   }
   [data-said] .label {
     animation: said 0.3s cubic-bezier(0.2, 0, 0.1, 1);
-  }
-  [data-said="Copied"] .melt-drop {
-    animation: melt 0.7s 0.3s cubic-bezier(0.5, 0, 0.9, 0.6);
   }
   @media (hover: hover) {
     .key:hover .icon :nth-child(1) {
@@ -589,13 +780,13 @@ footer {
       translate: -3px 0;
     }
   }
-  .falls .neck {
+  .falls[data-melts] .neck {
     animation: none;
   }
-  .falls .drip {
+  .falls[data-melts] .drip {
     animation: give 2.2s;
   }
-  .falls .drop {
+  .falls[data-melts] .drop {
     animation: drop 0.75s 0.42s backwards;
   }
   .sky-knob {
@@ -617,27 +808,27 @@ footer {
       opacity 0.4s;
   }
   /* What comes waits a little for what goes. */
-  .sky[aria-checked="false"] .sky-clouds,
-  .sky[aria-checked="true"] .sky-stars {
+  [data-scheme="light"] .sky .sky-clouds,
+  [data-scheme="dark"] .sky .sky-stars {
     transition-delay: 0.12s, 0.2s;
   }
   .sky-stars path {
     transform-box: fill-box;
     transform-origin: center;
   }
-  .sky[aria-checked="true"] .sky-stars path {
+  [data-scheme="dark"] .sky .sky-stars path {
     animation: shine 0.5s 0.35s backwards cubic-bezier(0.3, 0, 0.1, 1);
   }
-  .sky[aria-checked="true"] .sky-stars path:nth-child(2) {
+  [data-scheme="dark"] .sky .sky-stars path:nth-child(2) {
     animation-delay: 0.44s;
   }
-  .sky[aria-checked="true"] .sky-stars path:nth-child(3) {
+  [data-scheme="dark"] .sky .sky-stars path:nth-child(3) {
     animation-delay: 0.53s;
   }
-  .sky[aria-checked="true"] .sky-stars path:nth-child(4) {
+  [data-scheme="dark"] .sky .sky-stars path:nth-child(4) {
     animation-delay: 0.62s;
   }
-  .sky[aria-checked="true"] .sky-stars path:nth-child(5) {
+  [data-scheme="dark"] .sky .sky-stars path:nth-child(5) {
     animation-delay: 0.71s;
   }
 }
@@ -690,21 +881,17 @@ footer {
     opacity: 0;
   }
 }
-@keyframes melt {
-  from {
-    opacity: 1;
-  }
-  70% {
-    opacity: 1;
-  }
-  to {
-    transform: translateY(64px) scale(0.8, 1.2);
-    opacity: 0;
-  }
-}
 @keyframes shine {
   from {
     rotate: -45deg;
     scale: 0;
+  }
+}
+/* Without JavaScript the designs and their pages are still there, but nothing can be copied or switched. */
+@media (scripting: none) {
+  copy-button,
+  form-choice,
+  scheme-switch {
+    display: none;
   }
 }

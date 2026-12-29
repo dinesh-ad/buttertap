@@ -8,3 +8,7 @@ savePrefix: "" # pnpm add writes exact versions
 allowBuilds:
   # Each entry: true (runs) or false (skipped), with the reason.
   {}
+overrides:
+  # Astro loads svgo only for its SVG optimizer, which is off here, and nine known weaknesses reach us only through it
+  # (css-what, domutils; 2026-12-29). "-" leaves it out. Turning the optimizer on needs this line gone.
+  "astro>svgo": "-"
