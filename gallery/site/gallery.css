@@ -77,8 +77,7 @@ nav a {
   text-decoration: none;
 }
 .names a,
-.actions a,
-.back {
+.skip:focus {
   display: inline-block;
   padding: 0.5rem 0;
 }
@@ -92,15 +91,111 @@ nav [aria-current] {
   font-weight: 600;
 }
 button {
-  min-height: 2.5rem;
-  padding: 0 1.25rem;
   border: 0;
-  border-radius: 99px;
-  background: var(--ink);
-  color: var(--ground);
   font: inherit;
-  font-weight: 600;
   cursor: pointer;
+}
+
+/* A key: its face stands on an edge and goes down under a press. One is cream; the one that copies is butter, the
+   butter of the logo and of the sun, and it melts. */
+.key {
+  --face: linear-gradient(light-dark(#fff, #2b4d47), light-dark(#eaf6ef, #1f3e39));
+  --edge: light-dark(#bcd6c9, #0a1a18);
+  --rim: light-dark(#c9dfd4, #3d615a);
+  --on: var(--ink);
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding: 0 0 4px;
+  border-radius: 1.5rem;
+  background: var(--edge);
+  color: var(--on);
+  font-weight: 600;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.key .face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1.125rem 0 0.9375rem;
+  border-radius: inherit;
+  background: var(--face);
+  box-shadow:
+    inset 0 0 0 1px var(--rim),
+    inset 0 2px 0 light-dark(#fff, #ffffff1f);
+}
+.butter .face {
+  min-width: 9.25rem;
+}
+.key:active .face {
+  transform: translateY(4px);
+}
+.butter {
+  --face:
+    radial-gradient(70% 60% at 50% 0, #ffffffd9, #fff0),
+    linear-gradient(#fff3bf, #fbdc6a 50%, #f1c232);
+  --edge: #c8930b;
+  --rim: #d9a514;
+  --on: #4a3500;
+}
+.icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tick {
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+[data-said="Copied"] .sheet {
+  opacity: 0;
+}
+[data-said="Copied"] .tick {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+/* The drip hides behind the key and comes out under a pointer, or when the code is copied. */
+.melt {
+  position: absolute;
+  z-index: -1;
+  right: 1.375rem;
+  bottom: -24px;
+  width: 30px;
+  height: 30px;
+  overflow: visible;
+  fill: #f1c232;
+  filter: drop-shadow(0 2px 0 #c8930b);
+  pointer-events: none;
+}
+.melt-drip {
+  transform: translateY(-34px);
+}
+.melt-drop {
+  opacity: 0;
+}
+[data-said="Copied"] .melt-drip {
+  transform: none;
+}
+@media (hover: hover) {
+  .butter:hover .melt-drip {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .key {
+    border: 1px solid ButtonText;
+  }
 }
 /* The logo. "tap" is a button of melting butter: two drips hang from it, and a tap lets a drop fall. */
 .logo {
@@ -305,17 +400,17 @@ h2 {
   font-weight: 600;
 }
 .actions {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.25rem;
-  padding: 0.75rem 0;
-}
-.actions button {
-  min-width: 8rem;
+  gap: 0.75rem;
+  padding: 0.875rem 0 1rem;
 }
 .code {
   flex-basis: 100%;
+  margin-top: 0.75rem; /* room for the drip */
 }
 .code textarea {
   display: block;
@@ -368,12 +463,15 @@ h2 {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
+.back {
+  margin-bottom: 0.75rem;
+}
 .full .about {
   margin-top: 0.5rem;
 }
 .full .stage {
   border-radius: 28px;
-  height: max(24rem, calc(100dvh - 21rem));
+  height: max(24rem, calc(100dvh - 22rem));
 }
 .names {
   margin: 1rem 0 0;
@@ -444,8 +542,52 @@ footer {
   .face {
     transition: transform 0.5s cubic-bezier(0.3, 0, 0.1, 1);
   }
-  .home:active .face {
+  .home:active .face,
+  .key:active .face {
     transition-duration: 0.09s;
+  }
+  .melt-drip {
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.1, 1);
+  }
+  .icon * {
+    transition: translate 0.3s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  .sheet {
+    transition:
+      opacity 0.15s,
+      translate 0.3s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  [data-said="Copied"] .tick {
+    transition: stroke-dashoffset 0.35s 0.08s cubic-bezier(0.4, 0, 0.1, 1);
+  }
+  [data-said] .label {
+    animation: said 0.3s cubic-bezier(0.2, 0, 0.1, 1);
+  }
+  [data-said="Copied"] .melt-drop {
+    animation: melt 0.7s 0.3s cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  @media (hover: hover) {
+    .key:hover .icon :nth-child(1) {
+      translate: -1.5px -1.5px;
+    }
+    .key:hover .icon :nth-child(2) {
+      translate: 1.5px -1.5px;
+    }
+    .key:hover .icon :nth-child(3) {
+      translate: -1.5px 1.5px;
+    }
+    .key:hover .icon :nth-child(4) {
+      translate: 1.5px 1.5px;
+    }
+    .butter:hover .icon :nth-child(2) {
+      translate: 1.5px 1.5px;
+    }
+    .butter:hover .icon :nth-child(3) {
+      translate: none;
+    }
+    .back:hover .icon * {
+      translate: -3px 0;
+    }
   }
   .falls .neck {
     animation: none;
@@ -539,6 +681,24 @@ footer {
   }
   100% {
     transform: translateY(105px) scale(0.8, 1.2);
+    opacity: 0;
+  }
+}
+@keyframes said {
+  from {
+    transform: translateY(0.5rem);
+    opacity: 0;
+  }
+}
+@keyframes melt {
+  from {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(64px) scale(0.8, 1.2);
     opacity: 0;
   }
 }
