@@ -32,6 +32,7 @@ jobs:
     permissions:
       contents: read
     env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
       # syft, by version and the sha256 of its release tarball (GitHub's asset digest); updated by hand, as
       # Dependabot does not read run lines.
       SYFT_VERSION: "1.57.2"
@@ -44,9 +45,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      # The build uses only Node itself, so nothing is installed. It stops when a file in designs/ is not a design.
+      # corepack runs the pnpm that package.json names and checks its sha512; pnpm installs only what the lockfile names.
+      - name: Install
+        run: corepack pnpm install --frozen-lockfile
+      # It stops when a file in designs/ is not a design.
       - name: Build
-        run: node gallery/build.mjs
+        run: corepack pnpm run build
       - name: syft, checked against its sha256
         run: |
           case "$RUNNER_OS/$RUNNER_ARCH" in

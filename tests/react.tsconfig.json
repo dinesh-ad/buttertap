@@ -1,0 +1,6 @@
+{
+  "extends": "astro/tsconfigs/strictest",
+  "include": ["../dist/designs/**/*.tsx"],
+  "exclude": [],
+  "compilerOptions": { "jsx": "react-jsx", "types": [] }
+}

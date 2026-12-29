@@ -1,0 +1,26 @@
+---
+import Cards from "../components/Cards.astro";
+import FormChoice from "../components/FormChoice.astro";
+import Page from "../components/Page.astro";
+import { designsByKind, words } from "../lib/catalogue.ts";
+import { kindPage } from "../lib/links.ts";
+
+const description =
+  "Small, polished interface designs with silky movement. Try one, then copy it as HTML, React with TypeScript, Astro or shadcn.";
+---
+
+<Page title="ButterTap: interface designs to copy, for React, Astro and HTML" description={description} melts>
+  <div class="top">
+    <h1>Little interactions, silky smooth</h1>
+    <p>Small, polished interface designs. Try one, then copy it into your project.</p>
+    <FormChoice />
+  </div>
+  {
+    [...designsByKind].map(([kind, designs]) => (
+      <section class="group">
+        <h2><a href={kindPage(kind)}>{words(kind)}</a></h2>
+        <Cards designs={designs} heading="h3" />
+      </section>
+    ))
+  }
+</Page>

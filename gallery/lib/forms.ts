@@ -1,0 +1,109 @@
+// Makes the other forms of a design from its HTML file: a React component in TypeScript, the same as an item for shadcn,
+// and an Astro component. The HTML file stays the only source. Its script is written so that one type is enough for a
+// strict check.
+import type { Design } from "./designs.ts";
+
+const between = (text: string, start: string, end: string) => {
+  const from = text.indexOf(start) + start.length;
+  return text.slice(from, text.indexOf(end, from)).trim();
+};
+const LOOP = /\nfor \(const root of document\.querySelectorAll\([^\n]*\) start\(root\);\s*$/;
+
+/** What the forms share: the comment with the author and the licence, the look, the markup and the script. */
+function parts(html: string) {
+  const body = between(html, "<body>", "</body>");
+  const script = between(body, '<script type="module">', "</script>");
+  return {
+    comment: between(html, "<!--", "-->"),
+    style: between(html, "<style>", "</style>"),
+    markup: body.slice(0, body.indexOf("<script")).trimEnd(),
+    script: script
+      .replace(LOOP, "")
+      .replace("function start(root)", "function start(root: HTMLElement)"),
+  };
+}
+
+/** "liquid-glass" as "LiquidGlass": the name of the component and of its file. */
+const component = (name: string) =>
+  name.replace(/(?:^|-)([a-z])/g, (_, letter: string) => letter.toUpperCase());
+
+/** HTML as JSX: class, and the names with a hyphen that React writes in another way. */
+const jsx = (markup: string) =>
+  markup
+    .replaceAll(' class="', ' className="')
+    .replace(
+      / (?!aria-|data-)([a-z]+)-([a-z])([a-z]*)="/g,
+      (_, a: string, b: string, c: string) => ` ${a}${b.toUpperCase()}${c}="`,
+    );
+
+const indent = (text: string, by: number) => text.replace(/^(?=.)/gm, " ".repeat(by));
+
+/** One file for React 19 or later. A ref may return what ends it, and React puts a style with an href into the head once. */
+function react({ name, html }: Design) {
+  const { comment, style, markup, script } = parts(html);
+  const css = style.replace(/[\\`]|\$\{/g, "\\$&");
+  const root = jsx(markup.trim()).replace(/^<([a-z]+)/, "<$1 ref={start}");
+  return `"use client";
+/*
+${comment}
+*/
+
+const style = \`
+${css}
+\`;
+
+export default function ${component(name)}() {
+  return (
+    <>
+      <style href="buttertap-${name}" precedence="default">{style}</style>
+${indent(root, 4).replace(/^ */, "      ")}
+    </>
+  );
+}
+
+${script}
+`;
+}
+
+/** One Astro component. After a move with <ClientRouter /> the script runs for what is new on the page. */
+function astro({ name, html }: Design) {
+  const { comment, style, markup, script } = parts(html);
+  return `---
+/*
+${comment}
+*/
+---
+${markup.replace(/^ {2}/gm, "")}
+
+<style is:global>
+${style}
+</style>
+
+<script>
+${script}
+
+function startAll() {
+  for (const root of document.querySelectorAll<HTMLElement>(".${name}:not([data-placed])")) start(root);
+}
+startAll();
+document.addEventListener("astro:after-swap", startAll);
+</script>
+`;
+}
+
+/** The React component as an item that the shadcn command line adds to a project. */
+function shadcn(design: Design) {
+  const { name, title, description } = design;
+  return JSON.stringify({
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name,
+    type: "registry:ui",
+    title,
+    description,
+    author: "Dinesh Allimuthu <https://github.com/dinesh-ad/buttertap>",
+    files: [{ path: `ui/${name}.tsx`, type: "registry:ui", content: react(design) }],
+  });
+}
+
+/** What makes each form, by the ending of its file. */
+export const MAKERS = { html: ({ html }: Design) => html, tsx: react, astro, json: shadcn };

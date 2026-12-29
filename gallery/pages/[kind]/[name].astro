@@ -1,0 +1,41 @@
+---
+import type { GetStaticPaths } from "astro";
+import CopyButton from "../../components/CopyButton.astro";
+import FormChoice from "../../components/FormChoice.astro";
+import Icon from "../../components/Icon.astro";
+import Page from "../../components/Page.astro";
+import Preview from "../../components/Preview.astro";
+import { designs, words } from "../../lib/catalogue.ts";
+import type { Design } from "../../lib/designs.ts";
+import { kindPage } from "../../lib/links.ts";
+
+export const getStaticPaths = (() =>
+  designs
+    .map((design) => ({
+      params: { kind: design.kind, name: design.name },
+      props: { design },
+    }))) satisfies GetStaticPaths;
+
+interface Props {
+  design: Design;
+}
+const { design } = Astro.props;
+const { kind, name, title, description, only } = design;
+---
+
+<Page
+  title={`${title}: ${words(kind).toLowerCase()} in React, Astro and HTML - ButterTap`}
+  description={`${description} Try it, then copy it as HTML, React with TypeScript, Astro or shadcn.`}
+  kind={kind}
+>
+  <div class="top">
+    <a class="key back" href={`${kindPage(kind)}#${name}`}>
+      <span class="face"><Icon name="back" />All designs: {words(kind)}</span>
+    </a>
+    <h1>{title}</h1>
+    <p class="about">{description} {only && <strong>{words(only)} only</strong>}</p>
+    <FormChoice />
+  </div>
+  <div class="actions"><CopyButton {...design} /></div>
+  <Preview {...design} />
+</Page>

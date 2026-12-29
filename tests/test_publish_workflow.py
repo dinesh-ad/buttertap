@@ -56,7 +56,7 @@ def test_the_jobs_that_sign_or_publish_run_no_code_of_the_repository() -> None:
 
 
 def test_the_published_files_are_the_attested_ones() -> None:
-    assert "run: node gallery/build.mjs\n" in JOBS["build"]
+    assert "run: corepack pnpm run build\n" in JOBS["build"]
     assert "scan dir:dist " in JOBS["build"]
     assert re.search(r"upload-pages-artifact@.*\n        with:\n          path: dist\n", BODY)
     assert "name: github-pages\n          path: pages\n" in JOBS["attest"]

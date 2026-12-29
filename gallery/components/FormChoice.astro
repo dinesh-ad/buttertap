@@ -1,0 +1,25 @@
+---
+// In which form to copy: one choice for the whole gallery.
+import { COPY_AS, FORMS } from "../lib/copy-as.ts";
+
+const [first] = FORMS;
+---
+
+<form-choice>
+  <fieldset>
+    <legend>Copy as</legend>
+    <div class="forms">
+      {
+        FORMS.map((form) => (
+          <label>
+            <input type="radio" name="form" value={form} checked={form === first} />
+            <span>{COPY_AS[form].title}</span>
+          </label>
+        ))
+      }
+    </div>
+    <p class="form-about"><span>{COPY_AS.html.about}</span> <a href={COPY_AS.html.guide}>How to use it</a></p>
+  </fieldset>
+</form-choice>
+
+<script src="../scripts/form-choice.ts"></script>

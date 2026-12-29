@@ -33,6 +33,7 @@ body {
 @property --frosted-glass-b { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .frosted-glass, .frosted-glass * { box-sizing: border-box; margin: 0; }
 .frosted-glass {
+  /* Your colours: change these lines. */
   --text: light-dark(#14302a, #fff);
   --soft: light-dark(#2b463e, #dbeae4);
   --bar: light-dark(#ffffffc7, #163330e0);
@@ -106,16 +107,18 @@ body {
 // Follows aria-current, whoever moves it, and gives CSS the top (--frosted-glass-t) and the bottom (--frosted-glass-b) of the chosen row.
 // Returns a function that stops all of it.
 function start(root) {
-  const list = root.querySelector("ul");
+  const list = root.querySelector("ul") ?? root;
   const rows = [...list.querySelectorAll("button")];
-  const isChosen = (row) => row.hasAttribute("aria-current");
-  let at = rows.findIndex(isChosen); // -1: no row is chosen
+  const chosen = () => rows.findIndex((row) => row.hasAttribute("aria-current"));
+  let at = chosen(); // -1: no row is chosen
+  const ended = new AbortController(); // takes away what listens
   let byKey = false;
 
   function place() {
     if (root.offsetWidth === 0) return; // not shown yet: nothing to measure, and the first picture is right by itself
-    if (at < 0) return;
-    const { offsetTop: top, offsetHeight: height } = rows[at].parentElement;
+    const row = rows[at]?.parentElement;
+    if (!row) return;
+    const { offsetTop: top, offsetHeight: height } = row;
     list.style.setProperty("--frosted-glass-t", `${top}px`);
     list.style.setProperty("--frosted-glass-b", `${list.clientHeight - top - height}px`);
     list.dataset.placed = "";
@@ -130,7 +133,7 @@ function start(root) {
   }
 
   function follow() {
-    const next = rows.findIndex(isChosen);
+    const next = chosen();
     if (next === at) return;
     const from = at;
     at = next;
@@ -139,24 +142,26 @@ function start(root) {
     place();
   }
 
-  function press(event) {
-    const row = event.target.closest("button");
-    if (!rows.includes(row) || isChosen(row)) return;
+  // A new size starts no movement, and ends none of the mark that is running. A colour that fades does not count.
+  const size = new ResizeObserver(() => {
+    const running = root.getAnimations({ subtree: true });
+    const moving = running.some((one) => one instanceof CSSTransition && one.transitionProperty.startsWith("--"));
+    return moving ? place() : appear();
+  });
+  const watch = new MutationObserver(() => { follow(); byKey = false; });
+  list.addEventListener("click", (event) => {
+    const row = rows.find((one) => event.composedPath().includes(one));
+    if (!row || row.hasAttribute("aria-current")) return;
     byKey = event.detail === 0; // a press of a key shows its result at once
     for (const other of rows) other.removeAttribute("aria-current");
     row.setAttribute("aria-current", "true");
-  }
-
-  // A new size starts no movement, and ends none that is running.
-  const size = new ResizeObserver(() => (root.getAnimations({ subtree: true }).length > 0 ? place() : appear()));
-  const watch = new MutationObserver(() => { follow(); byKey = false; });
-  list.addEventListener("click", press);
+  }, { signal: ended.signal });
   size.observe(list);
   watch.observe(list, { subtree: true, attributeFilter: ["aria-current"] });
   appear();
 
   return () => {
-    list.removeEventListener("click", press);
+    ended.abort();
     size.disconnect();
     watch.disconnect();
     root.style.transition = list.style.transition = "";

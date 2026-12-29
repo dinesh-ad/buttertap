@@ -53,5 +53,5 @@ def test_a_pull_request_changing_a_lockfile_its_exceptions_or_an_osv_workflow_is
         ".github/workflows/osv-scanner-weekly.yml",
     ):
         assert re.search(pattern.group(1), path), path
-    for path in ("gallery/build.mjs", "package.json", "pyproject.toml"):
+    for path in ("gallery/lib/forms.ts", "package.json", "pyproject.toml"):
         assert not re.search(pattern.group(1), path), path

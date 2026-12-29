@@ -31,6 +31,7 @@ body {
 @property --liquid-glass-x { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .liquid-glass, .liquid-glass * { box-sizing: border-box; }
 .liquid-glass {
+  /* Your colours: change these lines. */
   --text: light-dark(#14253a, #fff);
   --bar: light-dark(#ffffffb3, #1b2f47cc);
   --edge: light-dark(#ffffffe6, #ffffff38);
@@ -92,16 +93,17 @@ body {
 // Returns a function that stops all of it.
 function start(root) {
   const tabs = [...root.querySelectorAll("button")];
-  const isChosen = (tab) => tab.hasAttribute("aria-current");
-  let at = tabs.findIndex(isChosen); // -1: the page belongs to no tab
+  const chosen = () => tabs.findIndex((tab) => tab.hasAttribute("aria-current"));
+  let at = chosen(); // -1: the page belongs to no tab
+  const ended = new AbortController(); // takes away what listens
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const drop = root.querySelector(".liquid-glass-drop");
-  let movement;
 
   function place() {
     if (root.offsetWidth === 0) return; // not shown yet: nothing to measure, and the first picture is right by itself
-    if (at < 0) return;
-    const { offsetLeft: left, offsetWidth: width } = tabs[at];
+    const tab = tabs[at];
+    if (!tab) return;
+    const { offsetLeft: left, offsetWidth: width } = tab;
     root.style.setProperty("--liquid-glass-l", `${left}px`);
     root.style.setProperty("--liquid-glass-r", `${root.clientWidth - left - width}px`);
     root.style.setProperty("--liquid-glass-x", `${left + width / 2}px`);
@@ -117,7 +119,7 @@ function start(root) {
   }
 
   function follow() {
-    const next = tabs.findIndex(isChosen);
+    const next = chosen();
     if (next === at) return;
     const from = at;
     at = next;
@@ -127,34 +129,36 @@ function start(root) {
     if (!calm.matches) moved(Math.min(Math.abs(at - from), 3));
   }
 
-  function press(event) {
-    const tab = event.target.closest("button");
-    if (!tabs.includes(tab) || isChosen(tab)) return;
-    for (const other of tabs) other.removeAttribute("aria-current");
-    tab.setAttribute("aria-current", "page");
-  }
-
-  function moved(far) {
-    movement = drop.animate(
+  function moved(far = 1) {
+    drop?.animate(
       [{ scale: "1 1" }, { scale: `1 ${0.94 - 0.07 * far}`, offset: 0.26 }, { scale: ".985 1.07", offset: 0.7 }, { scale: "1.02 .98", offset: 0.85 }, { scale: "1 1" }],
       { duration: 820, easing: "ease-out" },
     );
   }
 
-  // A new size starts no movement, and ends none that is running.
-  const size = new ResizeObserver(() => (root.getAnimations({ subtree: true }).length > 0 ? place() : appear()));
+  // A new size starts no movement, and ends none of the mark that is running. A colour that fades does not count.
+  const size = new ResizeObserver(() => {
+    const running = root.getAnimations({ subtree: true });
+    const moving = running.some((one) => one instanceof CSSTransition && one.transitionProperty.startsWith("--"));
+    return moving ? place() : appear();
+  });
   const watch = new MutationObserver(follow);
-  root.addEventListener("click", press);
+  root.addEventListener("click", (event) => {
+    const tab = tabs.find((one) => event.composedPath().includes(one));
+    if (!tab || tab.hasAttribute("aria-current")) return;
+    for (const other of tabs) other.removeAttribute("aria-current");
+    tab.setAttribute("aria-current", "page");
+  }, { signal: ended.signal });
   size.observe(root);
   watch.observe(root, { subtree: true, attributeFilter: ["aria-current"] });
   appear();
 
   return () => {
-    root.removeEventListener("click", press);
+    ended.abort();
     size.disconnect();
     watch.disconnect();
     root.style.transition = "";
-    movement?.cancel();
+    for (const movement of drop?.getAnimations() ?? []) movement.cancel();
   };
 }
 for (const root of document.querySelectorAll(".liquid-glass")) start(root);

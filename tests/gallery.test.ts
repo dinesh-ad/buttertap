@@ -1,0 +1,175 @@
+// The gallery as it is published: the files that `pnpm run build` wrote to dist/.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { after, before, describe, test } from "node:test";
+import { AxeBuilder } from "@axe-core/playwright";
+import { preview } from "astro";
+import type { Browser, BrowserContext, BrowserContextOptions, Page } from "playwright-core";
+import { AT_ONCE, BROWSER, DESKTOP, launch, lines, PHONE, TAGS } from "./browser.ts";
+import { designs } from "./folder.ts";
+
+const DESIGN = "tab-bar/liquid-glass"; // for what the gallery does in the same way with every design
+const TIMEOUT = { timeout: 30_000 };
+
+let site: Awaited<ReturnType<typeof preview>>;
+let browser: Browser;
+
+before(async () => {
+  site = await preview({ logLevel: "error", server: { port: 4390 } });
+  browser = await launch();
+});
+after(async () => {
+  await browser?.close();
+  await site?.stop();
+});
+
+/** Open a page of the gallery in a context of its own and use it. A script error or a refused file is a failure. */
+async function open(
+  path: string,
+  options: BrowserContextOptions,
+  use: (page: Page, context: BrowserContext) => Promise<void>,
+) {
+  const context = await browser.newContext({ viewport: DESKTOP, ...options });
+  const wrong: string[] = [];
+  try {
+    const page = await context.newPage();
+    page.on("pageerror", (error) => wrong.push(error.message));
+    page.on("console", (message) => message.type() === "error" && wrong.push(message.text()));
+    await page.goto(`http://localhost:${site.port}/buttertap/${path}`, {
+      waitUntil: "networkidle",
+    });
+    await use(page, context);
+    assert.deepEqual(wrong, []);
+  } finally {
+    await context.close();
+  }
+}
+
+/** What the browser has copied. Only Chrome lets a page read it; elsewhere it is pasted into a field. */
+async function copied(page: Page) {
+  if (BROWSER === "chrome") return page.evaluate(() => navigator.clipboard.readText());
+  await page.evaluate(() => {
+    const field = document.body.appendChild(document.createElement("textarea"));
+    field.id = "paste";
+    field.focus();
+  });
+  await page.keyboard.press("ControlOrMeta+V");
+  const text = await page.locator("#paste").inputValue();
+  await page.evaluate(() => document.getElementById("paste")?.remove());
+  return text;
+}
+
+describe("the gallery", { concurrency: AT_ONCE }, () => {
+  test("the first page shows every design, live and in the sandbox", TIMEOUT, () =>
+    open("", {}, async (page) => {
+      const shown = await page
+        .locator("iframe")
+        .evaluateAll((frames) =>
+          frames.map((f) => [f.getAttribute("src"), f.getAttribute("sandbox")]),
+        );
+      const files = designs.map(({ kind, name }) => `/buttertap/designs/${kind}/${name}.html`);
+      assert.deepEqual(
+        shown,
+        files.map((file) => [file, "allow-scripts"]),
+      );
+    }),
+  );
+
+  test("a design has a page of its own, and the way back leads to its place", TIMEOUT, () =>
+    open("tab-bar/", {}, async (page) => {
+      await page.getByRole("link", { name: "Open full size Liquid glass" }).click();
+      await page.waitForURL(`**/${DESIGN}/`);
+      const title = await page.locator("h1").textContent();
+      const live = page.frameLocator("iframe").locator("title"); // waits until the design is loaded
+      assert.equal(await live.textContent(), title);
+      await page.getByRole("link", { name: "All designs: Tab bar" }).click();
+      await page.waitForURL("**/tab-bar/#liquid-glass");
+    }),
+  );
+
+  // Playwright's colorScheme reaches into the frames and would hide the switch: null leaves them alone.
+  test("the switch changes the page and its designs, and the next page remembers it", TIMEOUT, () =>
+    open(`${DESIGN}/`, { colorScheme: null }, async (page) => {
+      /** Waits until the switch and the design in its frame both say so. */
+      const isDark = async (wanted: boolean) => {
+        await page.getByRole("switch", { name: "Dark", checked: wanted }).waitFor();
+        const frame = await (await page.locator("iframe").elementHandle())?.contentFrame();
+        assert.ok(frame);
+        const same = (one: boolean) => matchMedia("(prefers-color-scheme: dark)").matches === one;
+        await frame.waitForFunction(same, wanted);
+      };
+      const toggle = page.getByRole("switch", { name: "Dark" });
+      const atFirst = (await toggle.getAttribute("aria-checked")) === "true"; // as this computer is set
+      await isDark(atFirst);
+      await toggle.click();
+      await isDark(!atFirst);
+      await page.reload();
+      await isDark(!atFirst);
+    }),
+  );
+
+  // One test for all four: every page of a browser shares its clipboard, so two tests that copy disturb each other.
+  test("Copy gives the exact text of each form", TIMEOUT, () =>
+    open(`${DESIGN}/`, {}, async (page, context) => {
+      if (BROWSER === "chrome")
+        await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      const file = (ending: string) => `designs/${DESIGN}.${ending}`;
+      const texts = {
+        HTML: readFileSync(`dist/${file("html")}`, "utf8"),
+        React: readFileSync(`dist/${file("tsx")}`, "utf8"),
+        Astro: readFileSync(`dist/${file("astro")}`, "utf8"),
+        shadcn: `npx shadcn@latest add ${new URL(`/buttertap/${file("json")}`, page.url())}`,
+      };
+      for (const [form, text] of Object.entries(texts)) {
+        await page.getByText(form, { exact: true }).click();
+        await page.getByRole("button", { name: /^Copy/ }).click();
+        await page.getByRole("button", { name: "Copied", exact: true }).waitFor();
+        assert.equal(await copied(page), text, form);
+      }
+    }),
+  );
+
+  test("when the browser refuses to copy, the card shows the code", TIMEOUT, () =>
+    open(`${DESIGN}/`, {}, async (page) => {
+      await page.evaluate(() => {
+        navigator.clipboard.write = () => Promise.reject(new Error("refused"));
+      });
+      await page.getByRole("button", { name: /^Copy/ }).click();
+      const code = page.getByRole("textbox", { name: "Code of Liquid glass" });
+      assert.equal(await code.inputValue(), readFileSync(`dist/designs/${DESIGN}.html`, "utf8"));
+      await page.keyboard.press("Escape");
+      assert.equal(await code.count(), 0);
+    }),
+  );
+
+  test("the Tab key goes through a card in its order, the frame last", TIMEOUT, () =>
+    open("tab-bar/", {}, async (page) => {
+      const card = page.locator(".designs > li").first();
+      await card.focus();
+      for (const part of [
+        card.getByRole("link", { name: "Open full size" }),
+        card.getByRole("button", { name: "Copy" }),
+        card.getByRole("link", { name: "Skip preview" }),
+        card.locator("iframe"),
+      ]) {
+        await page.keyboard.press("Tab");
+        const focused = await part.evaluate((element) => element === document.activeElement);
+        assert.ok(focused, `the focus is not on ${part}`);
+      }
+    }),
+  );
+
+  // Not in axe's legacy mode, which does not look into the frames, nor at how the page holds them.
+  for (const path of ["", `${DESIGN}/`]) {
+    for (const colorScheme of ["light", "dark"] as const) {
+      for (const viewport of [PHONE, DESKTOP]) {
+        test(`axe on /${path}, ${colorScheme}, ${viewport.width} px`, TIMEOUT, () =>
+          open(path, { colorScheme, viewport }, async (page) => {
+            const found = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+            assert.deepEqual(lines(found), []);
+          }),
+        );
+      }
+    }
+  }
+});

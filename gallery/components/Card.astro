@@ -1,0 +1,31 @@
+---
+// One design in a list. Its links come before its preview, so that a keyboard can pass the preview by.
+import { words } from "../lib/catalogue.ts";
+import type { Design } from "../lib/designs.ts";
+import { designPage } from "../lib/links.ts";
+import CopyButton from "./CopyButton.astro";
+import Icon from "./Icon.astro";
+import Preview from "./Preview.astro";
+
+interface Props {
+  design: Design;
+  /** Where "Skip preview" goes: the id of the next card, or of the footer. */
+  next: string;
+  heading: "h2" | "h3";
+}
+const { design, next, heading: Heading } = Astro.props;
+const { name, title, description, only } = design;
+---
+
+<li id={name} tabindex="-1">
+  <Heading class="design-name">{title}</Heading>
+  <p class="about">{description} {only && <strong>{words(only)} only</strong>}</p>
+  <div class="actions">
+    <a class="key" href={designPage(design)}>
+      <span class="face"><Icon name="open" />Open full size<span class="unseen">{` ${title}`}</span></span>
+    </a>
+    <CopyButton {...design} />
+    <a class="skip" href={`#${next}`}>Skip preview</a>
+  </div>
+  <Preview {...design} />
+</li>

@@ -1,0 +1,90 @@
+---
+// The frame of every page.
+import "../styles/gallery.css";
+import { designsByKind, words } from "../lib/catalogue.ts";
+import { homePage, kindPage } from "../lib/links.ts";
+import Icon from "./Icon.astro";
+import Logo from "./Logo.astro";
+import SchemeSwitch from "./SchemeSwitch.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  kind?: string;
+  /** This page is the kind's own list. */
+  list?: boolean;
+  found?: boolean;
+  /** The logo melts, and a tap on it lets a drop fall: on the first page. */
+  melts?: boolean;
+}
+const { title, description, kind, list = false, found = true, melts = false } = Astro.props;
+const address = new URL(Astro.url.pathname, Astro.site);
+const picture = new URL(`${homePage}share.jpg`, Astro.site);
+---
+
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Dinesh Allimuthu <https://github.com/dinesh-ad/buttertap>
+SPDX-FileCopyrightText: 2026 Lucide Icons and Contributors
+SPDX-License-Identifier: MIT AND ISC
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {
+      // Not in `pnpm start`, where Astro writes the styles into the page.
+      import.meta.env.PROD && (
+        <meta
+          http-equiv="Content-Security-Policy"
+          content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'"
+        />
+      )
+    }
+    <meta name="referrer" content="no-referrer" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {found ? <link rel="canonical" href={address} /> : <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={picture} />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="The melting ButterTap logo, beside a glass panel and a tab bar" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={`${homePage}icon.svg`} type="image/svg+xml" />
+    <script is:inline src={`${homePage}scheme.js`}></script>
+  </head>
+  <body>
+    <header>
+      <a class="home" href={homePage} data-melts={melts || undefined}><span class="unseen">ButterTap</span><Logo /></a>
+      <nav aria-label="Kinds">
+        {
+          [...designsByKind.keys()].map((one) => (
+            <a href={kindPage(one)} aria-current={one === kind ? (list ? "page" : "true") : undefined}>
+              {words(one)}
+            </a>
+          ))
+        }
+      </nav>
+      <SchemeSwitch />
+    </header>
+    <main class:list={{ full: kind && !list }}><slot /></main>
+    <footer id="end" tabindex="-1">
+      <p>
+        Free to use. Keep the comment at the top of a design: it names the author and the licence. A credit that people can
+        see is very welcome. <a href="https://github.com/dinesh-ad/buttertap">Source and licences</a>
+      </p>
+    </footer>
+    <p class="unseen" role="status"></p>
+    <template id="note">
+      <div class="note">
+        <p></p>
+        <button type="button" class="shut"><Icon name="shut" /><span class="unseen">Close</span></button>
+        <textarea readonly spellcheck="false"></textarea>
+      </div>
+    </template>
+  </body>
+</html>

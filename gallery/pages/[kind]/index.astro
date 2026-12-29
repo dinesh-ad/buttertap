@@ -1,0 +1,36 @@
+---
+import type { GetStaticPaths } from "astro";
+import Cards from "../../components/Cards.astro";
+import FormChoice from "../../components/FormChoice.astro";
+import Page from "../../components/Page.astro";
+import { designsByKind, words } from "../../lib/catalogue.ts";
+import type { Design } from "../../lib/designs.ts";
+
+export const getStaticPaths = (() =>
+  [...designsByKind].map(([kind, designs]) => ({
+    params: { kind },
+    props: { designs },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  designs: Design[];
+}
+const { designs } = Astro.props;
+const { kind } = Astro.params;
+const title = words(kind);
+const names = designs.map((design) => design.title).join(", ");
+---
+
+<Page
+  title={`${title} designs for React, Astro and HTML - ButterTap`}
+  description={`${designs.length} ${title.toLowerCase()} designs to try and copy, in TypeScript or plain HTML: ${names}.`}
+  kind={kind}
+  list
+>
+  <div class="top">
+    <h1>{title}</h1>
+    <p>Small, polished interface designs. Try one, then copy it into your project.</p>
+    <FormChoice />
+  </div>
+  <Cards designs={designs} />
+</Page>
