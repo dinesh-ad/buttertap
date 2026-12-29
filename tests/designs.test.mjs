@@ -86,13 +86,14 @@ function strays(name) {
 }
 
 describe("each design can move into a project", { concurrency: AT_ONCE }, () => {
-  for (const { kind, name } of designs) {
+  for (const { kind, name, title } of designs) {
     const path = `${kind}/${name}.html`;
     test(path, { timeout: 30_000 }, async () => {
       const page = await browser.newPage();
       try {
         await page.goto(`${site.origin}/${path}`);
         const found = await page.evaluate(strays, name);
+        if ((await page.title()) !== title) found.push(`its <title> is not its Name, "${title}"`);
         const { size } = statSync(join(FOLDER, path));
         if (size > LARGEST) found.push(`it is ${Math.ceil(size / 1000)} KB, over 200`);
         assert.deepEqual(

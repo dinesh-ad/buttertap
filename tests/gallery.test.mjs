@@ -20,6 +20,7 @@ const FILES = FOLDERS.flatMap((folder) =>
     .filter((path) => path.endsWith(".html"))
     .map((path) => path.replace(/\.html$/, "")),
 ).sort();
+const DESIGN = "tab-bar/liquid-glass"; // for what the gallery does in the same way with every design
 const KINDS = [...new Set(FILES.map((file) => file.split("/")[0]))];
 const TIMEOUT = { timeout: 30_000 };
 
@@ -67,17 +68,15 @@ describe("the gallery", { concurrency: AT_ONCE }, () => {
     assert.deepEqual(listed.sort(), FILES);
   });
 
-  for (const file of FILES) {
-    test(`${file} opens at an address of its own, in the sandbox`, TIMEOUT, () =>
-      open(file, {}, async (page) => {
-        const [frame, ...more] = page.frames().slice(1);
-        assert.equal(more.length, 0);
-        assert.equal(frame.url(), `${site.origin}/designs/${file}.html`);
-        assert.equal(await frame.title(), await page.locator("h1").textContent());
-        assert.deepEqual(await sandboxes(page), ["allow-scripts"]);
-      }),
-    );
-  }
+  test("a design opens at an address of its own, in the sandbox", TIMEOUT, () =>
+    open(DESIGN, {}, async (page) => {
+      const [frame, ...more] = page.frames().slice(1);
+      assert.equal(more.length, 0);
+      assert.equal(frame.url(), `${site.origin}/designs/${DESIGN}.html`);
+      assert.equal(await frame.title(), await page.locator("h1").textContent());
+      assert.deepEqual(await sandboxes(page), ["allow-scripts"]);
+    }),
+  );
 
   test("every small frame has the same sandbox", TIMEOUT, async () => {
     for (const kind of KINDS) {
@@ -107,29 +106,27 @@ describe("the gallery", { concurrency: AT_ONCE }, () => {
     }),
   );
 
-  test("Copy gives the exact text of each file", { timeout: 60_000 }, async () => {
-    for (const file of FILES) {
-      await open(file, {}, async (page, context) => {
-        // Only Chrome knows these permissions; elsewhere the text is pasted into a field.
-        if (BROWSER === "chrome")
-          await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-        await page.getByRole("button", { name: "Copy code" }).click();
-        await page.getByRole("button", { name: "Copied", exact: true }).waitFor();
-        let copied;
-        if (BROWSER === "chrome") {
-          copied = await page.evaluate(() => navigator.clipboard.readText());
-        } else {
-          await page.evaluate(() => {
-            const field = document.body.appendChild(document.createElement("textarea"));
-            field.focus();
-          });
-          await page.keyboard.press("ControlOrMeta+V");
-          copied = await page.locator("textarea").inputValue();
-        }
-        assert.equal(copied, readFileSync(join(out, "designs", `${file}.html`), "utf8"));
-      });
-    }
-  });
+  test("Copy gives the exact text of the file", TIMEOUT, () =>
+    open(DESIGN, {}, async (page, context) => {
+      // Only Chrome knows these permissions; elsewhere the text is pasted into a field.
+      if (BROWSER === "chrome")
+        await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await page.getByRole("button", { name: "Copy code" }).click();
+      await page.getByRole("button", { name: "Copied", exact: true }).waitFor();
+      let copied;
+      if (BROWSER === "chrome") {
+        copied = await page.evaluate(() => navigator.clipboard.readText());
+      } else {
+        await page.evaluate(() => {
+          const field = document.body.appendChild(document.createElement("textarea"));
+          field.focus();
+        });
+        await page.keyboard.press("ControlOrMeta+V");
+        copied = await page.locator("textarea").inputValue();
+      }
+      assert.equal(copied, readFileSync(join(out, "designs", `${DESIGN}.html`), "utf8"));
+    }),
+  );
 
   test("the Tab key goes through a card in its order, the frame last", TIMEOUT, () =>
     open("tab-bar", {}, async (page) => {
@@ -151,7 +148,7 @@ describe("the gallery", { concurrency: AT_ONCE }, () => {
   );
 
   // Not in axe's legacy mode, which does not look into the frames, nor at how the page holds them.
-  for (const address of ["tab-bar", "tab-bar/liquid-glass"]) {
+  for (const address of ["tab-bar", DESIGN]) {
     for (const colorScheme of ["light", "dark"]) {
       for (const viewport of [PHONE, DESKTOP]) {
         test(`axe on #${address}, ${colorScheme}, ${viewport.width} px`, TIMEOUT, () =>
