@@ -35,6 +35,7 @@ body {
 @property --edge-light-y { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .edge-light, .edge-light * { box-sizing: border-box; margin: 0; }
 .edge-light {
+  /* Your colours: change these lines. */
   --text: light-dark(#14302a, #fff);
   --soft: light-dark(#2b463e, #dbeae4);
   --bar: light-dark(#ffffffc7, #163330e0);
@@ -117,18 +118,20 @@ body {
 // Follows aria-current, whoever moves it, and gives CSS the top (--edge-light-t) and the bottom (--edge-light-b) of the chosen row.
 // Returns a function that stops all of it.
 function start(root) {
-  const list = root.querySelector("ul");
+  const list = root.querySelector("ul") ?? root;
   const rows = [...list.querySelectorAll("button")];
-  const isChosen = (row) => row.hasAttribute("aria-current");
-  let at = rows.findIndex(isChosen); // -1: no row is chosen
+  const chosen = () => rows.findIndex((row) => row.hasAttribute("aria-current"));
+  let at = chosen(); // -1: no row is chosen
+  const ended = new AbortController(); // takes away what listens
   let byKey = false;
   let timer = 0;
 
   function place() {
     if (root.offsetWidth === 0) return; // not shown yet: nothing to measure, and the first picture is right by itself
     rest();
-    if (at < 0) return;
-    const { offsetTop: top, offsetHeight: height } = rows[at].parentElement;
+    const row = rows[at]?.parentElement;
+    if (!row) return;
+    const { offsetTop: top, offsetHeight: height } = row;
     list.style.setProperty("--edge-light-t", `${top}px`);
     list.style.setProperty("--edge-light-b", `${list.clientHeight - top - height}px`);
     list.dataset.placed = "";
@@ -143,7 +146,7 @@ function start(root) {
   }
 
   function follow() {
-    const next = rows.findIndex(isChosen);
+    const next = chosen();
     if (next === at) return;
     const from = at;
     at = next;
@@ -152,32 +155,15 @@ function start(root) {
     place();
   }
 
-  function press(event) {
-    const row = event.target.closest("button");
-    if (!rows.includes(row) || isChosen(row)) return;
-    byKey = event.detail === 0; // a press of a key shows its result at once
-    for (const other of rows) other.removeAttribute("aria-current");
-    row.setAttribute("aria-current", "true");
-  }
-
   // Without a pointer the light is at the left edge of the chosen row, or at the top left corner.
-  function light(x, y) {
+  function light(x = 0, y = 0) {
     root.style.setProperty("--edge-light-x", `${x}px`);
     root.style.setProperty("--edge-light-y", `${y}px`);
   }
   function rest() {
     if ("near" in root.dataset) return;
-    const row = rows[at];
-    light(0, row ? list.offsetTop + row.parentElement.offsetTop + row.offsetHeight / 2 : 0);
-  }
-  function near(event) {
-    if (event.pointerType === "touch") return;
-    const { left, top } = root.getBoundingClientRect();
-    if (!("near" in root.dataset)) {
-      root.dataset.near = "coming";
-      timer = setTimeout(() => { root.dataset.near = "there"; }, 150);
-    }
-    light(event.clientX - left, event.clientY - top);
+    const row = rows[at]?.parentElement;
+    light(0, row ? list.offsetTop + row.offsetTop + row.offsetHeight / 2 : 0);
   }
   function leave() {
     clearTimeout(timer);
@@ -185,21 +171,37 @@ function start(root) {
     rest();
   }
 
-  // A new size starts no movement, and ends none that is running.
-  const size = new ResizeObserver(() => (root.getAnimations({ subtree: true }).length > 0 ? place() : appear()));
+  // A new size starts no movement, and ends none of the mark that is running. A colour that fades does not count.
+  const size = new ResizeObserver(() => {
+    const running = root.getAnimations({ subtree: true });
+    const moving = running.some((one) => one instanceof CSSTransition && one.transitionProperty.startsWith("--"));
+    return moving ? place() : appear();
+  });
   const watch = new MutationObserver(() => { follow(); byKey = false; });
-  list.addEventListener("click", press);
-  root.addEventListener("pointermove", near);
-  root.addEventListener("pointerleave", leave);
+  list.addEventListener("click", (event) => {
+    const row = rows.find((one) => event.composedPath().includes(one));
+    if (!row || row.hasAttribute("aria-current")) return;
+    byKey = event.detail === 0; // a press of a key shows its result at once
+    for (const other of rows) other.removeAttribute("aria-current");
+    row.setAttribute("aria-current", "true");
+  }, { signal: ended.signal });
+  root.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch") return;
+    const { left, top } = root.getBoundingClientRect();
+    if (!("near" in root.dataset)) {
+      root.dataset.near = "coming";
+      timer = window.setTimeout(() => { root.dataset.near = "there"; }, 150);
+    }
+    light(event.clientX - left, event.clientY - top);
+  }, { signal: ended.signal });
+  root.addEventListener("pointerleave", leave, { signal: ended.signal });
   size.observe(list);
   watch.observe(list, { subtree: true, attributeFilter: ["aria-current"] });
   appear();
 
   return () => {
-    list.removeEventListener("click", press);
+    ended.abort();
     clearTimeout(timer);
-    root.removeEventListener("pointermove", near);
-    root.removeEventListener("pointerleave", leave);
     delete root.dataset.near;
     size.disconnect();
     watch.disconnect();

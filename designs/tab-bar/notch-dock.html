@@ -31,6 +31,7 @@ body {
 @property --notch-dock-x { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .notch-dock, .notch-dock * { box-sizing: border-box; }
 .notch-dock {
+  /* Your colours: change these lines. */
   --text: light-dark(#14253a, #fff);
   --bar: light-dark(#ffffffd9, #2b4766e6);
   --accent-from: #8eeccd;
@@ -91,13 +92,15 @@ body {
 // Returns a function that stops all of it.
 function start(root) {
   const tabs = [...root.querySelectorAll("button")];
-  const isChosen = (tab) => tab.hasAttribute("aria-current");
-  let at = tabs.findIndex(isChosen); // -1: the page belongs to no tab
+  const chosen = () => tabs.findIndex((tab) => tab.hasAttribute("aria-current"));
+  let at = chosen(); // -1: the page belongs to no tab
+  const ended = new AbortController(); // takes away what listens
 
   function place() {
     if (root.offsetWidth === 0) return; // not shown yet: nothing to measure, and the first picture is right by itself
-    if (at < 0) return;
-    const { offsetLeft: left, offsetWidth: width } = tabs[at];
+    const tab = tabs[at];
+    if (!tab) return;
+    const { offsetLeft: left, offsetWidth: width } = tab;
     root.style.setProperty("--notch-dock-l", `${left}px`);
     root.style.setProperty("--notch-dock-r", `${root.clientWidth - left - width}px`);
     root.style.setProperty("--notch-dock-x", `${left + width / 2}px`);
@@ -113,7 +116,7 @@ function start(root) {
   }
 
   function follow() {
-    const next = tabs.findIndex(isChosen);
+    const next = chosen();
     if (next === at) return;
     const from = at;
     at = next;
@@ -122,23 +125,25 @@ function start(root) {
     place();
   }
 
-  function press(event) {
-    const tab = event.target.closest("button");
-    if (!tabs.includes(tab) || isChosen(tab)) return;
+  // A new size starts no movement, and ends none of the mark that is running. A colour that fades does not count.
+  const size = new ResizeObserver(() => {
+    const running = root.getAnimations({ subtree: true });
+    const moving = running.some((one) => one instanceof CSSTransition && one.transitionProperty.startsWith("--"));
+    return moving ? place() : appear();
+  });
+  const watch = new MutationObserver(follow);
+  root.addEventListener("click", (event) => {
+    const tab = tabs.find((one) => event.composedPath().includes(one));
+    if (!tab || tab.hasAttribute("aria-current")) return;
     for (const other of tabs) other.removeAttribute("aria-current");
     tab.setAttribute("aria-current", "page");
-  }
-
-  // A new size starts no movement, and ends none that is running.
-  const size = new ResizeObserver(() => (root.getAnimations({ subtree: true }).length > 0 ? place() : appear()));
-  const watch = new MutationObserver(follow);
-  root.addEventListener("click", press);
+  }, { signal: ended.signal });
   size.observe(root);
   watch.observe(root, { subtree: true, attributeFilter: ["aria-current"] });
   appear();
 
   return () => {
-    root.removeEventListener("click", press);
+    ended.abort();
     size.disconnect();
     watch.disconnect();
     root.style.transition = "";

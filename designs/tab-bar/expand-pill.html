@@ -6,7 +6,7 @@
 <title>Expand pill</title>
 <!--
 Name: Expand pill
-Description: Only the chosen tab shows its name; one pill glides to it while it opens. Give every button an aria-label.
+Description: Only the chosen tab shows its name; one pill glides to it while it opens.
 Tags: glass, growing, compact, icons
 Schemes: light, dark
 Inspiration: tab bar ideas by @uiximran
@@ -30,6 +30,7 @@ body {
 @property --expand-pill-w { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .expand-pill, .expand-pill * { box-sizing: border-box; }
 .expand-pill {
+  /* Your colours: change these lines. */
   --text: light-dark(#14253a, #fff);
   --bar: light-dark(#ffffffb3, #1b2f47cc);
   --edge: light-dark(#ffffffe6, #ffffff38);
@@ -89,17 +90,19 @@ body {
 // Returns a function that stops all of it.
 function start(root) {
   const tabs = [...root.querySelectorAll("button")];
-  const words = tabs.map((tab) => tab.querySelector("span"));
-  const isChosen = (tab) => tab.hasAttribute("aria-current");
-  let at = tabs.findIndex(isChosen); // -1: the page belongs to no tab
+  const words = tabs.flatMap((tab) => tab.querySelector("span") ?? []);
+  const chosen = () => tabs.findIndex((tab) => tab.hasAttribute("aria-current"));
+  let at = chosen(); // -1: the page belongs to no tab
+  const ended = new AbortController(); // takes away what listens
 
   function place() {
     if (root.offsetWidth === 0) return; // not shown yet: nothing to measure, and the first picture is right by itself
     const open = words.map((word) => word.offsetLeft + word.offsetWidth);
     tabs.forEach((tab, i) => { tab.style.setProperty("--expand-pill-open", `${open[i]}px`); });
-    if (at < 0) return;
-    const step = parseFloat(getComputedStyle(tabs[0]).minWidth) + parseFloat(getComputedStyle(root).columnGap);
-    root.style.setProperty("--expand-pill-x", `${tabs[0].offsetLeft + at * step}px`);
+    const [first] = tabs;
+    if (!first || at < 0) return;
+    const step = parseFloat(getComputedStyle(first).minWidth) + parseFloat(getComputedStyle(root).columnGap);
+    root.style.setProperty("--expand-pill-x", `${first.offsetLeft + at * step}px`);
     root.style.setProperty("--expand-pill-w", `${open[at]}px`);
     root.dataset.placed = "";
   }
@@ -117,7 +120,7 @@ function start(root) {
   }
 
   function follow() {
-    const next = tabs.findIndex(isChosen);
+    const next = chosen();
     if (next === at) return;
     const from = at;
     at = next;
@@ -125,24 +128,26 @@ function start(root) {
     place();
   }
 
-  function press(event) {
-    const tab = event.target.closest("button");
-    if (!tabs.includes(tab) || isChosen(tab)) return;
+  for (const tab of tabs) tab.setAttribute("aria-label", tab.textContent.trim());
+  // A new size starts no movement, and ends none of the mark that is running. A colour that fades does not count.
+  const size = new ResizeObserver(() => {
+    const running = root.getAnimations({ subtree: true });
+    const moving = running.some((one) => one instanceof CSSTransition && one.transitionProperty.startsWith("--"));
+    return moving ? place() : appear();
+  });
+  const watch = new MutationObserver(follow);
+  root.addEventListener("click", (event) => {
+    const tab = tabs.find((one) => event.composedPath().includes(one));
+    if (!tab || tab.hasAttribute("aria-current")) return;
     for (const other of tabs) other.removeAttribute("aria-current");
     tab.setAttribute("aria-current", "page");
-  }
-
-  for (const tab of tabs) tab.setAttribute("aria-label", tab.textContent.trim());
-  // A new size starts no movement, and ends none that is running.
-  const size = new ResizeObserver(() => (root.getAnimations({ subtree: true }).length > 0 ? place() : appear()));
-  const watch = new MutationObserver(follow);
-  root.addEventListener("click", press);
+  }, { signal: ended.signal });
   for (const part of [root, ...words]) size.observe(part); // a word changes its width when its font comes late
   watch.observe(root, { subtree: true, attributeFilter: ["aria-current"] });
   appear();
 
   return () => {
-    root.removeEventListener("click", press);
+    ended.abort();
     size.disconnect();
     watch.disconnect();
     moving();

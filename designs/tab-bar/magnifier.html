@@ -31,6 +31,7 @@ body {
 @property --magnifier-x { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .magnifier, .magnifier * { box-sizing: border-box; }
 .magnifier {
+  /* Your colours: change these lines. */
   --text: light-dark(#14253a, #fff);
   --bar: light-dark(#ffffffb3, #1b2f47cc);
   --edge: light-dark(#ffffffe6, #ffffff38);
@@ -83,14 +84,16 @@ body {
 // (--magnifier-l), its right edge from the right (--magnifier-r) and its middle (--magnifier-x).
 // Returns a function that stops all of it.
 function start(root) {
-  const tabs = [...root.querySelectorAll(":scope > button")];
-  const isChosen = (tab) => tab.hasAttribute("aria-current");
-  let at = tabs.findIndex(isChosen); // -1: the page belongs to no tab
+  const tabs = [...root.children].filter((one) => one instanceof HTMLButtonElement);
+  const chosen = () => tabs.findIndex((tab) => tab.hasAttribute("aria-current"));
+  let at = chosen(); // -1: the page belongs to no tab
+  const ended = new AbortController(); // takes away what listens
 
   function place() {
     if (root.offsetWidth === 0) return; // not shown yet: nothing to measure, and the first picture is right by itself
-    if (at < 0) return;
-    const { offsetLeft: left, offsetWidth: width } = tabs[at];
+    const tab = tabs[at];
+    if (!tab) return;
+    const { offsetLeft: left, offsetWidth: width } = tab;
     root.style.setProperty("--magnifier-l", `${left}px`);
     root.style.setProperty("--magnifier-r", `${root.clientWidth - left - width}px`);
     root.style.setProperty("--magnifier-x", `${left + width / 2}px`);
@@ -106,7 +109,7 @@ function start(root) {
   }
 
   function follow() {
-    const next = tabs.findIndex(isChosen);
+    const next = chosen();
     if (next === at) return;
     const from = at;
     at = next;
@@ -115,32 +118,35 @@ function start(root) {
     place();
   }
 
-  function press(event) {
-    const tab = event.target.closest("button");
-    if (!tabs.includes(tab) || isChosen(tab)) return;
-    for (const other of tabs) other.removeAttribute("aria-current");
-    tab.setAttribute("aria-current", "page");
-  }
-
-  // The lens holds copies: ":scope > button" above keeps them out of the real tabs.
+  // The lens holds copies. They are not children of the bar itself, so they are none of the tabs above.
   const twins = tabs.map((tab) => {
-    const twin = tab.cloneNode(true);
+    const twin = document.createElement("button");
+    twin.type = "button";
     twin.tabIndex = -1;
-    twin.removeAttribute("aria-current");
+    twin.innerHTML = tab.innerHTML;
     return twin;
   });
-  root.querySelector(".magnifier-copy").replaceChildren(...twins);
+  root.querySelector(".magnifier-copy")?.replaceChildren(...twins);
 
-  // A new size starts no movement, and ends none that is running.
-  const size = new ResizeObserver(() => (root.getAnimations({ subtree: true }).length > 0 ? place() : appear()));
+  // A new size starts no movement, and ends none of the mark that is running. A colour that fades does not count.
+  const size = new ResizeObserver(() => {
+    const running = root.getAnimations({ subtree: true });
+    const moving = running.some((one) => one instanceof CSSTransition && one.transitionProperty.startsWith("--"));
+    return moving ? place() : appear();
+  });
   const watch = new MutationObserver(follow);
-  root.addEventListener("click", press);
+  root.addEventListener("click", (event) => {
+    const tab = tabs.find((one) => event.composedPath().includes(one));
+    if (!tab || tab.hasAttribute("aria-current")) return;
+    for (const other of tabs) other.removeAttribute("aria-current");
+    tab.setAttribute("aria-current", "page");
+  }, { signal: ended.signal });
   size.observe(root);
   watch.observe(root, { subtree: true, attributeFilter: ["aria-current"] });
   appear();
 
   return () => {
-    root.removeEventListener("click", press);
+    ended.abort();
     size.disconnect();
     watch.disconnect();
     root.style.transition = "";
