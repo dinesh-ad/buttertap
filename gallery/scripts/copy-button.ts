@@ -1,5 +1,7 @@
 import { COPY_AS } from "../lib/copy-as.ts";
+import { recolour } from "../lib/recolour.ts";
 import { Butter } from "./butter.ts";
+import { colour } from "./colour.ts";
 import { form } from "./form.ts";
 
 const SAID_FOR = 3000; // milliseconds that a result stays on the button
@@ -24,6 +26,7 @@ class CopyButton extends HTMLElement {
     const { signal } = this.#ended;
     this.#button.addEventListener("click", () => this.#copy(), { signal });
     form.addEventListener("change", () => this.#rest(), { signal });
+    colour.addEventListener("change", () => this.#rest(), { signal });
     const picture = this.querySelector<SVGSVGElement>(".melt");
     if (picture) this.#butter = new Butter(picture, this.#button, signal);
     this.#rest();
@@ -44,14 +47,17 @@ class CopyButton extends HTMLElement {
     return this.getAttribute("design") ?? "";
   }
 
-  /** What is copied: the file itself, or for shadcn the command that fetches it. */
+  /** What is copied, in the colour that is chosen: the file, or for shadcn the command that fetches it. */
   async #text() {
     const { ending } = COPY_AS[form.value];
-    const address = new URL(`${this.getAttribute("file")}.${ending}`, location.href);
-    if (form.value === "shadcn") return `npx shadcn@latest add ${address}`;
-    const response = await fetch(address);
+    const chosen = colour.value;
+    const file = (one: string) => new URL(`${this.getAttribute("file")}.${one}`, location.href);
+    if (form.value === "shadcn") {
+      return `npx shadcn@latest add ${file(chosen === "original" ? ending : `${chosen}.${ending}`)}`;
+    }
+    const response = await fetch(file(ending));
     if (!response.ok) throw new Error(`status ${response.status}`);
-    return response.text();
+    return recolour(await response.text(), chosen);
   }
 
   // The write starts inside the press, with the text as a promise: Safari refuses one that starts after a wait.

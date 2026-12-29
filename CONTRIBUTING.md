@@ -84,6 +84,10 @@ colours: `tab-bar` uses Sky, `panel` uses Meadow. If the colour is the idea of a
 | `--on-accent` | `#14253a` | `#14302a` |
 | page behind | `light-dark(#eaf4fd, #0f1c2c)` | `light-dark(#eefaf3, #0e2322)` |
 
+The gallery's slider turns every colour of a design by the same angle on the colour wheel (`gallery/lib/recolour.ts`). So
+write each colour as a hex value, and give the design `--accent` or a `--mark` with `light-dark()`: from there the angle is
+measured, and the build stops without one.
+
 A design may make its own `--bar` denser, as `notch-dock` and the panels do: small words stand on them.
 
 - Dark words stand on a pastel, never white ones.

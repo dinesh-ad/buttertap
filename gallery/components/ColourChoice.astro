@@ -1,0 +1,19 @@
+---
+// In which colour to see and to copy the designs: one choice for the whole gallery.
+import { STEP } from "../lib/recolour.ts";
+---
+
+<colour-choice>
+  <fieldset>
+    <legend>Colour</legend>
+    <div class="colours">
+      <input type="range" class="wheel" min="0" max={360 - STEP} step={STEP} value="240" aria-label="Any colour" />
+      <div class="forms pair">
+        <label><input type="radio" name="colour" value="original" checked /><span>Original</span></label>
+        <label><input type="radio" name="colour" value="grey" /><span>Grey</span></label>
+      </div>
+    </div>
+  </fieldset>
+</colour-choice>
+
+<script src="../scripts/colour-choice.ts"></script>

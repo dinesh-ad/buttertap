@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
 import CopyButton from "../../components/CopyButton.astro";
-import FormChoice from "../../components/FormChoice.astro";
+import Choices from "../../components/Choices.astro";
 import Icon from "../../components/Icon.astro";
 import Page from "../../components/Page.astro";
 import Preview from "../../components/Preview.astro";
@@ -34,7 +34,7 @@ const { kind, name, title, description, only } = design;
     </a>
     <h1>{title}</h1>
     <p class="about">{description} {only && <strong>{words(only)} only</strong>}</p>
-    <FormChoice />
+    <Choices />
   </div>
   <div class="actions"><CopyButton {...design} /></div>
   <Preview {...design} />

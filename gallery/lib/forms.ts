@@ -105,5 +105,29 @@ function shadcn(design: Design) {
   });
 }
 
+/** The design for a frame of the gallery, which gives its styles another colour (scripts/live-preview.ts). */
+const preview = ({ html }: Design) =>
+  html.replace(
+    "<body>",
+    `<body>
+<script>
+  const styles = [...document.querySelectorAll("style")];
+  const own = styles.map((style) => style.textContent);
+  const tell = () => parent.postMessage(own, "*");
+  addEventListener("message", ({ source, data }) => {
+    if (source !== parent) return;
+    if (data) styles.forEach((style, i) => { style.textContent = data[i]; });
+    else tell();
+  });
+  tell();
+</script>`,
+  );
+
 /** What makes each form, by the ending of its file. */
-export const MAKERS = { html: ({ html }: Design) => html, tsx: react, astro, json: shadcn };
+export const MAKERS = {
+  html: ({ html }: Design) => html,
+  tsx: react,
+  astro,
+  json: shadcn,
+  "preview.html": preview,
+};

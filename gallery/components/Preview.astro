@@ -1,5 +1,6 @@
 ---
 // A design, live. Its script runs in an origin of its own, and the browser loads it when it comes near.
+// scripts/live-preview.ts gives it the colour that is chosen.
 import type { Design } from "../lib/designs.ts";
 import { fileOf } from "../lib/links.ts";
 
@@ -7,12 +8,14 @@ type Props = Pick<Design, "kind" | "name" | "title" | "only">;
 const { kind, name, title, only } = Astro.props;
 ---
 
-<div class="stage" data-kind={kind}>
+<live-preview class="stage" data-kind={kind}>
   <p>Loading</p>
   <iframe
-    src={`${fileOf({ kind, name })}.html`}
+    src={`${fileOf({ kind, name })}.preview.html`}
     title={`${title}, live`}
     sandbox="allow-scripts"
     loading="lazy"
     data-only={only}></iframe>
-</div>
+</live-preview>
+
+<script src="../scripts/live-preview.ts"></script>

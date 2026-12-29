@@ -39,8 +39,8 @@ flowchart LR
 npx shadcn@latest add https://dinesh-ad.github.io/buttertap/designs/tab-bar/liquid-glass.json
 ```
 
-**In every other project**, press Copy in the gallery and paste one file. There is nothing to install. The colours stand
-first in the file, under "Your colours": change those lines and the design is yours.
+**In every other project**, press Copy in the gallery and paste one file. There is nothing to install. Drag the slider
+"Colour" first, and the copied code has your colour; for an exact one, change the lines under "Your colours" in the file.
 
 **On your computer:** open any file in [`designs/`](designs) with a double click. For the gallery, with Node 24: run
 `corepack pnpm install`, then `corepack pnpm start`, and open http://localhost:4321/buttertap/. To add a design, read

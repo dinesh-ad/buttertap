@@ -13,7 +13,9 @@ All four are the same design. There is no package to install or to keep up to da
 
 ## Make it yours
 
-**Colours.** They stand first in the style, under `Your colours: change these lines.` In `light-dark(#14253a, #fff)` the
+**Colours.** Drag the drop at "Colour" in the gallery: all designs turn to that colour, and what you copy has it, the shadcn
+command too. For the exact colour of a brand, change the lines yourself: they stand first in the style, under
+`Your colours: change these lines.` In `light-dark(#14253a, #fff)` the
 first colour is for a light page and the second for a dark one.
 
 **Words and icons.** Change them in the markup, and add or remove whole buttons.
