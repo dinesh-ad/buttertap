@@ -1,5 +1,6 @@
 // The gallery as it is published: the files that `pnpm run build` wrote to dist/.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { after, before, describe, test } from "node:test";
 import { AxeBuilder } from "@axe-core/playwright";
@@ -68,9 +69,13 @@ describe("the gallery", { concurrency: AT_ONCE }, () => {
         .evaluateAll((frames) =>
           frames.map((f) => [f.getAttribute("src"), f.getAttribute("sandbox")]),
         );
-      const files = designs.map(
-        ({ kind, name }) => `/buttertap/designs/${kind}/${name}.preview.html`,
-      );
+      const files = designs.map(({ kind, name }) => {
+        const file = `designs/${kind}/${name}.preview.html`;
+        const mark = createHash("sha256")
+          .update(readFileSync(`dist/${file}`))
+          .digest("hex");
+        return `/buttertap/${file}?${mark.slice(0, 8)}`; // so a new page never shows an old file
+      });
       assert.deepEqual(
         shown,
         files.map((file) => [file, "allow-scripts"]),
@@ -96,10 +101,26 @@ describe("the gallery", { concurrency: AT_ONCE }, () => {
       /** Waits until the switch and the design in its frame both say so. */
       const isDark = async (wanted: boolean) => {
         await page.getByRole("switch", { name: "Dark", checked: wanted }).waitFor();
-        const frame = await (await page.locator("iframe").elementHandle())?.contentFrame();
+        const live = page.locator("iframe");
+        // Safari tells a frame what the device is set to, and not what the page is: here always the opposite.
+        await live.evaluate(
+          (one, other) => {
+            one.style.colorScheme = other;
+          },
+          wanted ? "light" : "dark",
+        );
+        const frame = await (await live.elementHandle())?.contentFrame();
         assert.ok(frame);
-        const same = (one: boolean) => matchMedia("(prefers-color-scheme: dark)").matches === one;
-        await frame.waitForFunction(same, wanted);
+        // A browser may send messages of its own to a frame. A design must not take them for ours.
+        await page.evaluate(() => frames[0]?.postMessage({ type: "from the browser" }, "*"));
+        const same = (one: string) =>
+          getComputedStyle(document.documentElement).colorScheme === one &&
+          [...document.styleSheets].every(({ cssRules }) => cssRules.length > 0);
+        await frame.waitForFunction(same, wanted ? "dark" : "light");
+        await page.waitForFunction(
+          (one) => one && getComputedStyle(one).opacity === "1",
+          await live.elementHandle(),
+        );
       };
       const toggle = page.getByRole("switch", { name: "Dark" });
       const atFirst = (await toggle.getAttribute("aria-checked")) === "true"; // as this computer is set

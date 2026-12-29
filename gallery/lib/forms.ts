@@ -115,7 +115,7 @@ function shadcn(design: Design) {
   });
 }
 
-/** The design for a frame of the gallery, which gives its styles another colour (scripts/live-preview.ts). */
+/** The design for a frame of the gallery, which says if it is light or dark there, and in which colour (scripts/live-preview.ts). */
 const preview = ({ html }: Design) =>
   html.replace(
     "<body>",
@@ -125,9 +125,11 @@ const preview = ({ html }: Design) =>
   const own = styles.map((style) => style.textContent);
   const tell = () => parent.postMessage(own, "*");
   addEventListener("message", ({ source, data }) => {
-    if (source !== parent) return;
-    if (data) styles.forEach((style, i) => { style.textContent = data[i]; });
-    else tell();
+    if (source !== parent || !data?.scheme) return; // not ours: a browser may send messages of its own
+    document.documentElement.style.colorScheme = data.scheme;
+    if (data.styles) styles.forEach((style, i) => { style.textContent = data.styles[i]; });
+    if (data.ask) tell();
+    else parent.postMessage("dressed", "*");
   });
   tell();
 </script>`,

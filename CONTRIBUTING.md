@@ -5,6 +5,8 @@ The rules for every repository are in
 what is specific here. Pull requests come from collaborators only; ideas are welcome as
 [issues](https://github.com/dinesh-ad/buttertap/issues/new/choose).
 
+**Read [docs/lessons.md](docs/lessons.md) first:** what went wrong here before, and what stops it now.
+
 ## Add a design
 
 1. Make one file, `designs/<kind>/<name>.html`, with its style and script inside and nothing loaded from elsewhere.
@@ -99,7 +101,8 @@ quieter pastels for a dark page, because white words stand on them.
 - A thin mark on a light page uses `--mark`, because a pastel on white is too pale (WCAG 1.4.11 asks for 3:1).
 - A design with both schemes writes its colours with `light-dark()` on the root. Its preview style sets
   `color-scheme: light`, and `dark` inside `@media (prefers-color-scheme: dark)`, because `light-dark()` in a frame has an
-  open fault in Safari (WebKit bug 316680). The gallery's switch then changes it.
+  open fault in Safari (WebKit bug 316680). In the gallery the page tells the design which one it is, because not
+  every Safari hands the page's choice down to a frame.
 
 ### What the test cannot judge
 
@@ -108,6 +111,8 @@ for accessibility, cannot judge these either. Look at them yourself:
 
 - words over glass or a picture: can they be read everywhere?
 - dark and light: is it good in both?
+- Safari's engine, which every browser on an iPhone or iPad uses, Chrome too: is it right there, with the device dark and
+  the page light, and the other way round? Look on a real one, or start `Other browsers weekly` by hand on your branch.
 - the keyboard: does Tab go through it in a sensible order, and is the focus always visible?
 - reduced movement: with that setting on, does it stay calm and still work?
 - before the script: with JavaScript switched off, can every word that is meant to show be read, and is only the chosen
@@ -134,7 +139,7 @@ whoever or whatever writes the change.
 2. **Not sure, or is the check wrong?** Stop, change nothing more, and ask in the pull request with the exact message.
 3. **A mistake that no check saw** is mended together with a check that would have stopped it, in the same pull request.
    Break it once on purpose to see that the check does stop it. If a machine cannot judge it, it becomes one line in "What
-   the test cannot judge".
+   the test cannot judge". Either way it gets a row in [docs/lessons.md](docs/lessons.md).
 
 ## Commands
 

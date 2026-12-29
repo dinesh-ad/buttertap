@@ -1,17 +1,21 @@
 ---
 // A design, live. Its script runs in an origin of its own, and the browser loads it when it comes near.
 // scripts/live-preview.ts gives it the colour that is chosen.
+import { createHash } from "node:crypto";
 import type { Design } from "../lib/designs.ts";
+import { MAKERS } from "../lib/forms.ts";
 import { fileOf } from "../lib/links.ts";
 
-type Props = Pick<Design, "kind" | "name" | "title" | "only">;
+type Props = Design;
 const { kind, name, title, only } = Astro.props;
+// It changes with the file, so that no browser shows an old one, out of its memory, in a new page.
+const mark = createHash("sha256").update(MAKERS["preview.html"](Astro.props)).digest("hex").slice(0, 8);
 ---
 
 <live-preview class="stage" data-kind={kind}>
   <p>Loading</p>
   <iframe
-    src={`${fileOf({ kind, name })}.preview.html`}
+    src={`${fileOf({ kind, name })}.preview.html?${mark}`}
     title={`${title}, live`}
     sandbox="allow-scripts"
     loading="lazy"
