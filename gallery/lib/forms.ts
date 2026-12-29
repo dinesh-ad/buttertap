@@ -23,6 +23,9 @@ function parts(html: string) {
   };
 }
 
+// What a project puts on a background: in React its children and in Astro its slot, with the words of the file until then.
+const CONTENT = / *<!-- Your content: from here -->\n([\s\S]*?)\n *<!-- to here -->/;
+
 /** "liquid-glass" as "LiquidGlass": the name of the component and of its file. */
 const component = (name: string) =>
   name.replace(/(?:^|-)([a-z])/g, (_, letter: string) => letter.toUpperCase());
@@ -42,17 +45,24 @@ const indent = (text: string, by: number) => text.replace(/^(?=.)/gm, " ".repeat
 function react({ name, html }: Design) {
   const { comment, style, markup, script } = parts(html);
   const css = style.replace(/[\\`]|\$\{/g, "\\$&");
-  const root = jsx(markup.trim()).replace(/^<([a-z]+)/, "<$1 ref={start}");
+  const root = jsx(markup.trim())
+    .replace(/^<([a-z]+)/, "<$1 ref={start}")
+    .replace(
+      CONTENT,
+      (_, words: string) =>
+        `    {children === undefined ? (\n      <>\n${indent(words, 4)}\n      </>\n    ) : children}`,
+    );
+  const holds = CONTENT.test(markup);
   return `"use client";
 /*
 ${comment}
 */
 
-const style = \`
+${holds ? 'import type { ReactNode } from "react";\n\n' : ""}const style = \`
 ${css}
 \`;
 
-export default function ${component(name)}() {
+export default function ${component(name)}(${holds ? "{ children }: { children?: ReactNode }" : ""}) {
   return (
     <>
       <style href="buttertap-${name}" precedence="default">{style}</style>
@@ -73,7 +83,7 @@ function astro({ name, html }: Design) {
 ${comment}
 */
 ---
-${markup.replace(/^ {2}/gm, "")}
+${markup.replace(CONTENT, (_, words: string) => `    <slot>\n${indent(words, 2)}\n    </slot>`).replace(/^ {2}/gm, "")}
 
 <style is:global>
 ${style}

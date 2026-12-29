@@ -704,7 +704,7 @@ h2 {
   border-radius: 18px;
   background: var(--ground);
 }
-.stage[data-kind="panel"] {
+.stage:is([data-kind="background"], [data-kind="panel"]) {
   height: 22rem;
 }
 .stage p {

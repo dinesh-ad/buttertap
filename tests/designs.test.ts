@@ -115,6 +115,11 @@ describe("each design can move into a project", { concurrency: AT_ONCE }, () => 
         await open(page, design);
         const found = await page.evaluate(strays, name);
         if ((await page.title()) !== title) found.push(`its <title> is not its Name, "${title}"`);
+        if (
+          kind === "background" &&
+          !/<!-- Your content: from here -->[\s\S]*<!-- to here -->/.test(html)
+        )
+          found.push("no place for content, between the two comments of a background");
         const size = Buffer.byteLength(html);
         if (size > LARGEST) found.push(`it is ${Math.ceil(size / 1000)} KB, over 200`);
         const rules = "The rules: CONTRIBUTING.md, So that it can move into a project";
@@ -136,9 +141,25 @@ async function moving() {
     .map((one) => (one instanceof CSSTransition ? one.transitionProperty : one.id));
 }
 
+/** What goes on moving in a background for longer than five seconds after its button is pressed. Runs in the browser. */
+async function endless() {
+  const frame = () => new Promise(requestAnimationFrame);
+  for (const button of document.querySelectorAll<HTMLElement>("[aria-pressed='false']"))
+    button.click();
+  await frame();
+  await frame();
+  return document
+    .getAnimations()
+    .filter((one) => one.playState === "running")
+    .filter((one) => Number(one.effect?.getComputedTiming().endTime ?? Infinity) > 5000)
+    .map((one) => (one instanceof CSSAnimation ? one.animationName : "a movement"));
+}
+
 // A frame out of sight and a closed menu have no size, so a script that measures there finds only zeros. And a mark that
 // follows a new width at once must not take a change of colour for a movement of its own.
-describe("each design stands still while nobody touches it", { concurrency: AT_ONCE }, () => {
+describe("each design stands still while nobody touches it, or can be stopped", {
+  concurrency: AT_ONCE,
+}, () => {
   for (const design of designs) {
     test(`${design.kind}/${design.name}`, { timeout: 30_000 }, async () => {
       const page = await browser.newPage({ reducedMotion: "no-preference", viewport: DESKTOP });
@@ -153,11 +174,65 @@ describe("each design stands still while nobody touches it", { concurrency: AT_O
         await page.evaluate(() => {
           document.adoptedStyleSheets = [];
         });
-        assert.deepEqual(await page.evaluate(moving), [], "when it is shown late");
+        // A background may move by itself, if that ends soon or a button stops it (WCAG 2.2.2).
+        const moves = design.kind === "background" ? endless : moving;
+        assert.deepEqual(await page.evaluate(moves), [], "when it is shown late");
         await page.emulateMedia({ colorScheme: "dark" });
         await page.setViewportSize(PHONE);
         const places = (await page.evaluate(moving)).filter((name) => /^--|^width$/.test(name));
         assert.deepEqual(places, [], "when the width changes during a change of colour");
+      } finally {
+        await page.close();
+      }
+    });
+  }
+});
+
+// Content that is much higher than the window and ends with a link.
+const HIGH = `<p style="height: 4000px; white-space: nowrap">${"A long line. ".repeat(20)}</p><a href="#" style="justify-self: stretch">Start</a>`;
+
+/** What is wrong for somebody who has read to the end and uses the link there. Runs in the browser. */
+function atTheEnd() {
+  const link = document.querySelector("a");
+  const root = link?.parentElement;
+  if (!link || !root) return ["no link"];
+  const { left, right, top, bottom } = link.getBoundingClientRect();
+  const corners = [left + 1, right - 1].flatMap((x) =>
+    [top + 1, bottom - 1].map((y) => ({ x, y })),
+  );
+  const found: string[] = [];
+  if (corners.some(({ x, y }) => document.elementFromPoint(x, y) !== link))
+    found.push("the link is covered");
+  const layers = [...root.querySelectorAll("[aria-hidden] *")];
+  if (layers.every((one) => getComputedStyle(one).opacity === "0"))
+    found.push("the light never came");
+  const flash = (one: Element) =>
+    getComputedStyle(one).getPropertyValue("-webkit-tap-highlight-color");
+  if (flash(link) !== flash(document.body))
+    found.push("the link has not the page's own sign of a press");
+  if (Math.round(left) > 40) found.push("content cannot be as wide as the background");
+  const before = JSON.stringify(root.dataset);
+  link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); // as a key does: without a place
+  if (JSON.stringify(root.dataset) !== before) found.push("a key on the link moves the light");
+  return found;
+}
+
+describe("a background carries content that is higher than the window", {
+  concurrency: AT_ONCE,
+}, () => {
+  for (const design of designs.filter(({ kind }) => kind === "background")) {
+    test(design.name, { timeout: 30_000 }, async () => {
+      const page = await browser.newPage({ reducedMotion: "no-preference", viewport: PHONE });
+      try {
+        const html = design.html
+          .replace(/<h2[\s\S]*?<\/p>/, HIGH)
+          .replace("<body>", '<body style="-webkit-tap-highlight-color: red">');
+        await open(page, { ...design, html });
+        await page.locator("a").scrollIntoViewIfNeeded();
+        await page.waitForFunction(
+          () => !document.getAnimations().some((one) => one instanceof CSSTransition),
+        );
+        assert.deepEqual(await page.evaluate(atTheEnd), []);
       } finally {
         await page.close();
       }

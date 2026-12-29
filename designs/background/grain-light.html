@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grain light</title>
+<!--
+Name: Grain light
+Description: A low sun drifts over paper, and its edge breaks up into fine grains. A small button stops it.
+Tags: background, light, grain, paper, pause
+Schemes: light, dark
+Inspiration: sun printed on rough paper
+SPDX-FileCopyrightText: 2026 Dinesh Allimuthu <https://github.com/dinesh-ad/buttertap>
+SPDX-FileCopyrightText: 2026 Lucide Icons and Contributors
+SPDX-License-Identifier: MIT AND ISC
+-->
+<style data-preview>
+/* Set in words and not as "light dark", because light-dark() in a frame has an open fault in Safari (WebKit bug 316680). */
+:root { color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }
+body { margin: 0; min-height: 100vh; display: grid; }
+</style>
+<style>
+.grain-light {
+  /* Your colours: change these lines. */
+  --text: light-dark(#14302a, #fff);
+  --soft: light-dark(#2b463e, #dbeae4);
+  --ground: light-dark(#eefaf3, #0e2322);
+  --accent-from: light-dark(#fbe694, #a07c2b);
+  --accent: #9fe6b8;
+  --accent-to: light-dark(#8adfe6, #2f7f87);
+  --mark: light-dark(#1b7a58, #9fe6b8);
+  box-sizing: border-box; position: relative; isolation: isolate; overflow: clip;
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center;
+  min-height: 20rem; padding: 4.5rem 1.5rem; text-align: center;
+  font: 500 16px/1.5 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--text); background: var(--ground);
+}
+.grain-light-title { margin: 0; font: inherit; font-size: clamp(1.75rem, 5vw, 2.75rem); font-weight: 650; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+.grain-light-text { max-width: 26rem; margin: .75rem 0 0; color: var(--soft); text-wrap: pretty; }
+/* The paper: one small tile of grains, drawn once. It lies still, and the sun moves under it. */
+.grain-light-paper {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5 0 0 0 -2'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23a)'/%3E%3C/svg%3E");
+}
+/* The sun belongs to the last screen of high content. */
+.grain-light-sky { position: absolute; z-index: -1; inset: auto 0 0; height: min(100%, 100svh); container-type: size; pointer-events: none; }
+.grain-light-sun {
+  position: absolute; left: 50cqw; top: 113cqh; width: max(150cqh, min(74cqw, 190cqh)); aspect-ratio: 1; margin: calc(max(150cqh, min(74cqw, 190cqh)) / -2) 0 0 calc(max(150cqh, min(74cqw, 190cqh)) / -2); border-radius: 50%;
+  background: radial-gradient(closest-side, var(--accent-from) 34%, light-dark(var(--accent), #357a56) 58%, color-mix(in srgb, var(--accent-to) 62%, transparent) 76%, color-mix(in srgb, var(--accent-to) 18%, transparent) 91%, transparent);
+}
+/* The middle of the sun is whole, without grains. */
+.grain-light-sky:not(.grain-light-paper) .grain-light-sun { background: radial-gradient(closest-side, var(--accent-from) 26%, color-mix(in srgb, var(--accent-from) 45%, transparent) 44%, transparent 62%); }
+.grain-light-stop {
+  all: unset; box-sizing: border-box; position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; background: light-dark(#ffffffc7, #163330e0); box-shadow: 0 0 0 1px light-dark(#14302a1f, #ffffff2e);
+}
+.grain-light-stop:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.grain-light-stop svg:last-child, .grain-light[data-still] .grain-light-stop svg:first-child { display: none; }
+.grain-light[data-still] .grain-light-stop svg:last-child { display: block; }
+/* Only for people who have not asked for less movement. The others see the sun at rest, and no button.
+   Without the script it rests too, because the button would do nothing. */
+@media (prefers-reduced-motion: no-preference) {
+  .grain-light[data-placed] .grain-light-sun { animation: grain-light-drift 52s ease-in-out infinite; }
+  .grain-light[data-still] .grain-light-sun { animation-play-state: paused; }
+  .grain-light[data-placed] .grain-light-stop { display: grid; }
+  .grain-light-stop svg { transition: scale .2s; }
+  .grain-light-stop:active svg { scale: .86; }
+}
+@keyframes grain-light-drift {
+  25% { translate: 20% 5%; scale: .95; }
+  50% { translate: 1% -6%; scale: 1.04; }
+  75% { translate: -19% 6%; scale: .94; }
+}
+@media (forced-colors: active) { .grain-light-sky { display: none; } }
+</style>
+</head>
+<body>
+  <section class="grain-light">
+    <span class="grain-light-sky" aria-hidden="true"><span class="grain-light-sun"></span></span>
+    <span class="grain-light-sky grain-light-paper" aria-hidden="true"><span class="grain-light-sun"></span></span>
+    <!-- Your content: from here -->
+    <h2 class="grain-light-title">Long summer evening</h2>
+    <p class="grain-light-text">Your own content goes here, and the sun stays behind them.</p>
+    <!-- to here -->
+    <button type="button" class="grain-light-stop" aria-label="Pause the background" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></button>
+  </section>
+<script type="module">
+// The button stops the sun where it is, and lets it go on from there. Whatever moves for longer than five seconds needs one.
+// Returns a function that stops all of it.
+function start(root) {
+  const ended = new AbortController(); // takes away what listens
+  const button = root.querySelector(".grain-light-stop");
+
+  button?.addEventListener("click", () => {
+    const still = root.toggleAttribute("data-still");
+    button.setAttribute("aria-pressed", String(still));
+  }, { signal: ended.signal });
+  // An iPhone shows a pressed button (:active) only where something listens to touches.
+  root.addEventListener("touchstart", () => {}, { passive: true, signal: ended.signal });
+  root.dataset.placed = "";
+
+  return () => {
+    ended.abort();
+    delete root.dataset.placed;
+  };
+}
+for (const root of document.querySelectorAll(".grain-light")) start(root);
+</script>
+</body>
+</html>

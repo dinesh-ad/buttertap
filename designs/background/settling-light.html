@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settling light</title>
+<!--
+Name: Settling light
+Description: Sunlight through a window glides over the wall and comes to rest. A press moves the sun, and in the dark it is the moon.
+Tags: background, light, window, settles
+Schemes: light, dark
+Inspiration: sunlight on a wall
+SPDX-FileCopyrightText: 2026 Dinesh Allimuthu <https://github.com/dinesh-ad/buttertap>
+SPDX-License-Identifier: MIT
+-->
+<style data-preview>
+/* Set in words and not as "light dark", because light-dark() in a frame has an open fault in Safari (WebKit bug 316680). */
+:root { color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }
+body { margin: 0; min-height: 100vh; display: grid; }
+</style>
+<style>
+.settling-light {
+  /* Your colours: change these lines. */
+  --text: light-dark(#14302a, #fff);
+  --soft: light-dark(#2b463e, #dbeae4);
+  --ground: light-dark(#eefaf3, #0e2322);
+  --accent-from: light-dark(#fbe694, #f3f0b033);
+  --accent: #9fe6b8;
+  --accent-to: light-dark(#8adfe6, #8adfe638);
+  box-sizing: border-box; position: relative; isolation: isolate; overflow: clip;
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center;
+  min-height: 20rem; padding: 3rem 1.5rem; text-align: center;
+  font: 500 16px/1.5 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--text); background: var(--ground);
+}
+.settling-light-title { margin: 0; font: inherit; font-size: clamp(1.75rem, 5vw, 2.75rem); font-weight: 650; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+.settling-light-text { max-width: 26rem; margin: .75rem 0 0; color: var(--soft); text-wrap: pretty; }
+/* The wall, on the first screen of high content. Only the wall takes a press, so what stands on it keeps its own, and the
+   phone's sign of a press too. */
+.settling-light-wall { position: absolute; z-index: -1; inset: 0 0 auto; height: min(100%, 100svh); -webkit-tap-highlight-color: transparent; }
+/* The light is four pictures over each other: a clear one and a soft one, each in the colours of the early and of the late
+   hours. The window is cut out once. After that the browser only moves and fades finished pictures. */
+.settling-light-window {
+  --settling-light-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 600 800' preserveAspectRatio='none'%3E%3Cfilter id='a' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeGaussianBlur stdDeviation='3.2'/%3E%3C/filter%3E%3Cmask id='b'%3E%3Cpath fill='white' d='M44 182A212 182 0 0 1 138 34V182zM152 27A212 182 0 0 1 246 2V182H152zM274 2A212 182 0 0 1 368 27V182H274zM382 34A212 182 0 0 1 476 182H382zM44 196h94v120h-94zM44 330h94v120h-94zM44 464h94v120h-94zM44 598h94v120h-94zM152 196h94v120h-94zM152 330h94v120h-94zM152 464h94v120h-94zM152 598h94v120h-94zM274 196h94v120h-94zM274 330h94v120h-94zM274 464h94v120h-94zM274 598h94v120h-94zM382 196h94v120h-94zM382 330h94v120h-94zM382 464h94v120h-94zM382 598h94v120h-94z'/%3E%3Cpath d='M520 640Q500 604 452 601Q479 641 520 640zM520 640Q556 620 559 572Q519 599 520 640zM470 590Q457 555 415 545Q433 585 470 590zM470 590Q504 574 510 531Q472 553 470 590zM424 530Q418 497 381 482Q392 520 424 530zM424 530Q455 518 463 480Q428 497 424 530zM388 462Q387 432 357 414Q361 449 388 462zM388 462Q417 453 426 420Q394 433 388 462zM362 392Q365 366 342 346Q341 377 362 392zM362 392Q388 386 398 357Q369 367 362 392zM346 326Q352 304 335 284Q330 310 346 326zM346 326Q368 322 379 298Q353 305 346 326z'/%3E%3Cpath d='M560 690Q400 520 340 300' fill='none' stroke='black' stroke-width='4'/%3E%3C/mask%3E%3Cg filter='url(%23a)'%3E%3Cpath mask='url(%23b)' d='M-40-40h600v800h-600z'/%3E%3C/g%3E%3C/svg%3E");
+  position: absolute; left: 50%; top: 50%; width: clamp(24rem, 62%, 46rem); aspect-ratio: 3 / 4;
+  transform: translate(-72%, -44%) skewY(17deg); will-change: transform, opacity;
+}
+.settling-light-window::before {
+  content: ""; position: absolute; inset: 0; mask: var(--settling-light-shape) center / 100% 100% no-repeat;
+  background: linear-gradient(120deg, var(--accent-from) 35%, light-dark(#9fe6b899, #9fe6b81c));
+}
+.settling-light-soft { --settling-light-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 600 800' preserveAspectRatio='none'%3E%3Cfilter id='a' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeGaussianBlur stdDeviation='17'/%3E%3C/filter%3E%3Cmask id='b'%3E%3Cpath fill='white' d='M44 182A212 182 0 0 1 138 34V182zM152 27A212 182 0 0 1 246 2V182H152zM274 2A212 182 0 0 1 368 27V182H274zM382 34A212 182 0 0 1 476 182H382zM44 196h94v120h-94zM44 330h94v120h-94zM44 464h94v120h-94zM44 598h94v120h-94zM152 196h94v120h-94zM152 330h94v120h-94zM152 464h94v120h-94zM152 598h94v120h-94zM274 196h94v120h-94zM274 330h94v120h-94zM274 464h94v120h-94zM274 598h94v120h-94zM382 196h94v120h-94zM382 330h94v120h-94zM382 464h94v120h-94zM382 598h94v120h-94z'/%3E%3Cpath d='M520 640Q500 604 452 601Q479 641 520 640zM520 640Q556 620 559 572Q519 599 520 640zM470 590Q457 555 415 545Q433 585 470 590zM470 590Q504 574 510 531Q472 553 470 590zM424 530Q418 497 381 482Q392 520 424 530zM424 530Q455 518 463 480Q428 497 424 530zM388 462Q387 432 357 414Q361 449 388 462zM388 462Q417 453 426 420Q394 433 388 462zM362 392Q365 366 342 346Q341 377 362 392zM362 392Q388 386 398 357Q369 367 362 392zM346 326Q352 304 335 284Q330 310 346 326zM346 326Q368 322 379 298Q353 305 346 326z'/%3E%3Cpath d='M560 690Q400 520 340 300' fill='none' stroke='black' stroke-width='4'/%3E%3C/mask%3E%3Cg filter='url(%23a)'%3E%3Cpath mask='url(%23b)' d='M-40-40h600v800h-600z'/%3E%3C/g%3E%3C/svg%3E"); opacity: .7; }
+.settling-light-late { opacity: 0; }
+.settling-light-late::before { background: linear-gradient(240deg, var(--accent-to) 25%, light-dark(#9fe6b899, #9fe6b81c)); }
+/* The hours of the day. The light in the morning, "0", is the one above. */
+.settling-light[data-hour="1"] .settling-light-window { transform: translate(-50%, -38%) skewY(33deg) scaleX(.86); opacity: .6; }
+.settling-light[data-hour="1"] .settling-light-soft { opacity: .42; }
+.settling-light[data-hour="1"] .settling-light-late { opacity: .5; }
+.settling-light[data-hour="1"] .settling-light-late.settling-light-soft { opacity: .35; }
+.settling-light[data-hour="2"] .settling-light-window { transform: translate(-26%, -46%) skewY(-16deg) scaleX(1.04); opacity: .25; }
+.settling-light[data-hour="2"] .settling-light-soft { opacity: .18; }
+.settling-light[data-hour="2"] .settling-light-late { opacity: 1; }
+.settling-light[data-hour="2"] .settling-light-late.settling-light-soft { opacity: .7; }
+/* Only for people who have not asked for less movement. Every way ends within three seconds. */
+@media (prefers-reduced-motion: no-preference) {
+  .settling-light-window { transition: transform 2s cubic-bezier(.35, 0, .1, 1), opacity 1.6s; }
+  .settling-light-soft { transition-duration: 2.7s, 2s; }
+  /* The way in: with the first picture of the page, or later, when the script finds the light out of sight ("before"). */
+  .settling-light:not([data-hour]) .settling-light-window { animation: settling-light-in 2s cubic-bezier(.35, 0, .1, 1); }
+  .settling-light:not([data-hour]) .settling-light-soft { animation-duration: 2.7s; }
+  .settling-light[data-hour="before"] .settling-light-window { transform: translate(-112%, -54%) skewY(3deg) scaleX(1.15); opacity: 0; transition: none; }
+}
+@keyframes settling-light-in { from { transform: translate(-112%, -54%) skewY(3deg) scaleX(1.15); opacity: 0; } }
+@media (forced-colors: active) { .settling-light-window { display: none; } }
+</style>
+</head>
+<body>
+  <section class="settling-light">
+    <span class="settling-light-wall" aria-hidden="true">
+      <span class="settling-light-window settling-light-soft"></span>
+      <span class="settling-light-window settling-light-late settling-light-soft"></span>
+      <span class="settling-light-window"></span>
+      <span class="settling-light-window settling-light-late"></span>
+    </span>
+    <!-- Your content: from here -->
+    <h2 class="settling-light-title">A slow morning</h2>
+    <p class="settling-light-text">Your own content goes here, and the light stays behind them.</p>
+    <!-- to here -->
+  </section>
+<script type="module">
+// The light comes in by itself with the page. If it is out of sight then, it waits until it is seen. After that a press
+// on the wall moves the sun to the next hour. Returns a function that stops all of it.
+function start(root) {
+  const ended = new AbortController(); // takes away what listens
+  const wall = root.querySelector(".settling-light-wall") ?? root;
+  const windows = [...root.querySelectorAll(".settling-light-window")].filter((one) => one instanceof HTMLElement);
+  let hour = 0;
+  let waits = false;
+  let from = { x: 0, y: 0 };
+
+  // A press in the middle of the way in: the light goes on from where it is.
+  function turn() {
+    hour = (hour + 1) % 3;
+    const first = !("hour" in root.dataset);
+    for (const one of first ? windows : []) {
+      const { transform, opacity } = getComputedStyle(one);
+      one.style.cssText = `transform: ${transform}; opacity: ${opacity}; transition: none`;
+    }
+    root.dataset.hour = String(hour);
+    if (!first) return;
+    root.getBoundingClientRect(); // takes these places in
+    for (const one of windows) one.style.cssText = "";
+  }
+
+  const seen = new IntersectionObserver((entries) => {
+    const share = entries.at(-1)?.intersectionRatio ?? 0;
+    if (!waits && share === 0) {
+      waits = true;
+      root.dataset.hour = "before";
+    } else if (!waits || share > 0.25) {
+      seen.disconnect();
+      if (waits) root.dataset.hour = "0";
+    }
+  }, { threshold: 0.3 });
+  wall.addEventListener("pointerdown", (event) => {
+    if (event instanceof PointerEvent) from = { x: event.clientX, y: event.clientY };
+  }, { signal: ended.signal });
+  wall.addEventListener("click", (event) => {
+    // A drag over words is no press.
+    if (!(event instanceof MouseEvent) || Math.hypot(event.clientX - from.x, event.clientY - from.y) > 8) return;
+    seen.disconnect();
+    turn();
+  }, { signal: ended.signal });
+  root.dataset.placed = "";
+  seen.observe(wall);
+
+  return () => {
+    ended.abort();
+    seen.disconnect();
+    delete root.dataset.placed;
+    delete root.dataset.hour;
+  };
+}
+for (const root of document.querySelectorAll(".settling-light")) start(root);
+</script>
+</body>
+</html>
