@@ -99,7 +99,8 @@ quieter pastels for a dark page, because white words stand on them.
 - A thin mark on a light page uses `--mark`, because a pastel on white is too pale (WCAG 1.4.11 asks for 3:1).
 - A design with both schemes writes its colours with `light-dark()` on the root. Its preview style sets
   `color-scheme: light`, and `dark` inside `@media (prefers-color-scheme: dark)`, because `light-dark()` in a frame has an
-  open fault in Safari (WebKit bug 316680). The gallery's switch then changes it.
+  open fault in Safari (WebKit bug 316680). In the gallery the page tells the design which one it is, because not
+  every Safari hands the page's choice down to a frame.
 
 ### What the test cannot judge
 
@@ -108,6 +109,8 @@ for accessibility, cannot judge these either. Look at them yourself:
 
 - words over glass or a picture: can they be read everywhere?
 - dark and light: is it good in both?
+- Safari's engine, which every browser on an iPhone or iPad uses, Chrome too: is it right there, with the device dark and
+  the page light, and the other way round? Look on a real one, or start `Other browsers weekly` by hand on your branch.
 - the keyboard: does Tab go through it in a sensible order, and is the focus always visible?
 - reduced movement: with that setting on, does it stay calm and still work?
 - before the script: with JavaScript switched off, can every word that is meant to show be read, and is only the chosen

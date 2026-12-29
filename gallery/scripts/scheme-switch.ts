@@ -25,14 +25,10 @@ class SchemeSwitch extends HTMLElement {
     return this.querySelector("button");
   }
 
-  /** The page's scheme goes to the designs too, because a frame takes it from the page around it. */
+  /** The designs follow it too (live-preview.ts). */
   #show() {
     page.dataset.scheme = scheme.value;
     this.#button?.setAttribute("aria-checked", String(scheme.value === "dark"));
-    if ("userAgentData" in navigator) return;
-    // Only Chromium is sure to show a new scheme in a frame that is there already.
-    for (const frame of document.querySelectorAll("iframe"))
-      frame.src = frame.getAttribute("src") ?? "";
   }
 
   async #spread() {
