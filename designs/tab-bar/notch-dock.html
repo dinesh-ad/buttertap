@@ -47,6 +47,7 @@ body {
 }
 .notch-dock button {
   all: unset; box-sizing: border-box; position: relative; z-index: 1; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 23px;
 }
 .notch-dock svg { flex: none; }
@@ -73,8 +74,10 @@ body {
   .notch-dock button { transition: color .3s; }
   .notch-dock { transition: --notch-dock-x .65s cubic-bezier(.45, 0, .2, 1.12); }
   /* The icon changes its colour when the circle is there: late on the new tab, earlier on the one that is left. */
-  .notch-dock svg { transition: translate .65s cubic-bezier(.45, 0, .2, 1.12), color .12s .12s; }
-  .notch-dock [aria-current] svg { transition: translate .65s cubic-bezier(.45, 0, .2, 1.12), color .15s .24s; }
+  .notch-dock svg { transition: translate .65s cubic-bezier(.45, 0, .2, 1.12), color .12s .12s, scale .2s; }
+  .notch-dock [aria-current] svg { transition: translate .65s cubic-bezier(.45, 0, .2, 1.12), color .15s .24s, scale .2s; }
+  /* A pressed icon gives way a little, in place of the blue flash of a phone. The button keeps its size, so no press is missed. */
+  .notch-dock button:active svg { scale: .86; }
 }
 </style>
 </head>
@@ -138,6 +141,8 @@ function start(root) {
     for (const other of tabs) other.removeAttribute("aria-current");
     tab.setAttribute("aria-current", "page");
   }, { signal: ended.signal });
+  // An iPhone shows a pressed button (:active) only where something listens to touches.
+  root.addEventListener("touchstart", () => {}, { passive: true, signal: ended.signal });
   size.observe(root);
   watch.observe(root, { subtree: true, attributeFilter: ["aria-current"] });
   appear();

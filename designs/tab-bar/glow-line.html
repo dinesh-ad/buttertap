@@ -47,6 +47,7 @@ body {
 }
 .glow-line button {
   all: unset; box-sizing: border-box; position: relative; z-index: 1; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 23px;
 }
 .glow-line svg { flex: none; }
@@ -68,9 +69,11 @@ body {
 .glow-line button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 /* Only for people who have not asked for less movement. */
 @media (prefers-reduced-motion: no-preference) {
-  .glow-line button { transition: color .3s; }
   .glow-line { transition: --glow-line-l .6s cubic-bezier(.4, 0, .1, 1), --glow-line-r .6s cubic-bezier(.4, 0, .1, 1); }
   .glow-line button { transition: opacity .3s; }
+  /* A pressed icon gives way a little, in place of the blue flash of a phone. The button keeps its size, so no press is missed. */
+  .glow-line svg { transition: scale .2s; }
+  .glow-line button:active svg { scale: .86; }
 }
 </style>
 </head>
@@ -134,6 +137,8 @@ function start(root) {
     for (const other of tabs) other.removeAttribute("aria-current");
     tab.setAttribute("aria-current", "page");
   }, { signal: ended.signal });
+  // An iPhone shows a pressed button (:active) only where something listens to touches.
+  root.addEventListener("touchstart", () => {}, { passive: true, signal: ended.signal });
   size.observe(root);
   watch.observe(root, { subtree: true, attributeFilter: ["aria-current"] });
   appear();

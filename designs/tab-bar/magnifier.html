@@ -47,6 +47,7 @@ body {
 }
 .magnifier button {
   all: unset; box-sizing: border-box; position: relative; z-index: 1; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 23px;
 }
 .magnifier svg { flex: none; }
@@ -68,6 +69,9 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .magnifier button { transition: color .3s; }
   .magnifier { transition: --magnifier-l .6s cubic-bezier(.4, 0, .1, 1), --magnifier-r .6s cubic-bezier(.4, 0, .1, 1), --magnifier-x .6s cubic-bezier(.4, 0, .1, 1); }
+  /* A pressed icon gives way a little, in place of the blue flash of a phone. The button keeps its size, so no press is missed. */
+  .magnifier svg { transition: scale .2s; }
+  .magnifier button:active svg { scale: .86; }
 }
 </style>
 </head>
@@ -141,6 +145,8 @@ function start(root) {
     for (const other of tabs) other.removeAttribute("aria-current");
     tab.setAttribute("aria-current", "page");
   }, { signal: ended.signal });
+  // An iPhone shows a pressed button (:active) only where something listens to touches.
+  root.addEventListener("touchstart", () => {}, { passive: true, signal: ended.signal });
   size.observe(root);
   watch.observe(root, { subtree: true, attributeFilter: ["aria-current"] });
   appear();

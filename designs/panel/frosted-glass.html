@@ -56,6 +56,7 @@ body {
 .frosted-glass ul { --frosted-glass-first: .45s cubic-bezier(.35, 0, .1, 1); --frosted-glass-last: .6s cubic-bezier(.55, 0, .15, 1); position: relative; padding: 0; list-style: none; }
 .frosted-glass button {
   all: unset; box-sizing: border-box; position: relative; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   display: grid; grid-template-columns: 38px 1fr auto; align-items: center; column-gap: 12px;
   width: min(20rem, 100vw - 3.5rem); min-height: 56px; padding: 9px 14px 9px 9px; border-radius: 19px;
 }
@@ -85,6 +86,9 @@ body {
   /* The words of the row that is left change late, when the mark is gone; those of the new one at once. */
   .frosted-glass button, .frosted-glass button .frosted-glass-soft { transition: color .15s .19s; }
   .frosted-glass [aria-current], .frosted-glass [aria-current] .frosted-glass-soft { transition: color .15s .1s; }
+  /* A pressed icon gives way a little, in place of the blue flash of a phone. The button keeps its size, so no press is missed. */
+  .frosted-glass-icon { transition: scale .2s; }
+  .frosted-glass button:active .frosted-glass-icon { scale: .86; }
 }
 /* Whoever asks for less transparency or more contrast gets a solid pane. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -156,6 +160,8 @@ function start(root) {
     for (const other of rows) other.removeAttribute("aria-current");
     row.setAttribute("aria-current", "true");
   }, { signal: ended.signal });
+  // An iPhone shows a pressed button (:active) only where something listens to touches.
+  root.addEventListener("touchstart", () => {}, { passive: true, signal: ended.signal });
   size.observe(list);
   watch.observe(list, { subtree: true, attributeFilter: ["aria-current"] });
   appear();

@@ -57,6 +57,7 @@ body {
 .edge-light ul { --edge-light-first: .45s cubic-bezier(.35, 0, .1, 1); --edge-light-last: .6s cubic-bezier(.55, 0, .15, 1); position: relative; padding: 0; list-style: none; }
 .edge-light button {
   all: unset; box-sizing: border-box; position: relative; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   display: grid; grid-template-columns: 38px 1fr auto; align-items: center; column-gap: 12px;
   width: min(20rem, 100vw - 3.5rem); min-height: 56px; padding: 9px 14px 9px 9px; border-radius: 19px;
 }
@@ -96,6 +97,9 @@ body {
   .edge-light { transition: --edge-light-x .7s cubic-bezier(.3, .7, .2, 1), --edge-light-y .7s cubic-bezier(.3, .7, .2, 1); }
   .edge-light[data-near="coming"] { transition-duration: .12s; }
   .edge-light[data-near="there"] { transition: none; }
+  /* A pressed icon gives way a little, in place of the blue flash of a phone. The button keeps its size, so no press is missed. */
+  .edge-light-icon { transition: scale .2s; }
+  .edge-light button:active .edge-light-icon { scale: .86; }
 }
 /* Whoever asks for less transparency or more contrast gets a solid pane. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -195,6 +199,8 @@ function start(root) {
     light(event.clientX - left, event.clientY - top);
   }, { signal: ended.signal });
   root.addEventListener("pointerleave", leave, { signal: ended.signal });
+  // An iPhone shows a pressed button (:active) only where something listens to touches.
+  root.addEventListener("touchstart", () => {}, { passive: true, signal: ended.signal });
   size.observe(list);
   watch.observe(list, { subtree: true, attributeFilter: ["aria-current"] });
   appear();

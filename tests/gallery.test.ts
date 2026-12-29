@@ -134,15 +134,26 @@ describe("the gallery", { concurrency: AT_ONCE }, () => {
       // A design may be there before the script of the page is, and must still get the colour.
       await page.route("**/_astro/*.js", (r) => void setTimeout(() => r.continue(), 500));
       await page.reload({ waitUntil: "networkidle" });
-      await page.getByRole("slider", { name: "Any colour" }).fill("150");
       const react = recolour(text("tsx"), "150");
-      const accent = /--accent: (#\w+)/.exec(react)?.[1];
-      const frame = await (await page.locator("iframe").elementHandle())?.contentFrame();
-      const shows = (wanted: string | undefined) => {
-        const root = document.querySelector(".liquid-glass");
-        return root && getComputedStyle(root).getPropertyValue("--accent") === wanted;
+      const accentOf = (code: string) => /--accent: (#\w+)/.exec(code)?.[1];
+      /** Waits until the design in its frame has the main colour of this code. */
+      const shows = async (code: string) => {
+        const frame = await (await page.locator("iframe").elementHandle())?.contentFrame();
+        assert.ok(frame);
+        await frame.waitForFunction((wanted) => {
+          const root = document.querySelector(".liquid-glass");
+          return root && getComputedStyle(root).getPropertyValue("--accent") === wanted;
+        }, accentOf(code));
       };
-      await frame?.waitForFunction(shows, accent);
+      const slider = page.getByRole("slider", { name: "Any colour" });
+      await slider.fill("150");
+      await shows(react);
+      await page.getByText("Original", { exact: true }).click();
+      await shows(text("tsx"));
+      // Pressed where the drop rests: that gives no "input" event, and must still choose the colour.
+      const { width } = (await slider.boundingBox()) ?? { width: 0 };
+      await slider.click({ position: { x: 15 + ((width - 30) * 150) / 345, y: 22 } });
+      await shows(react);
       await gives("React", react);
       await gives("shadcn", command("150.json"));
       assert.equal(JSON.parse(text("150.json")).files[0].content, react);

@@ -86,6 +86,18 @@ function strays(name: string) {
     }
   };
   for (const { sheet } of styles) if (sheet) read(sheet.cssRules, false, false);
+  for (const control of document.querySelectorAll("button, a")) {
+    const flash = getComputedStyle(control).getPropertyValue("-webkit-tap-highlight-color");
+    if (!flash || flash === "rgba(0, 0, 0, 0)") continue; // Firefox does not know it
+    found.push(
+      "a phone flashes a blue box over its buttons: -webkit-tap-highlight-color is missing",
+    );
+    break;
+  }
+  const code = [...document.scripts].map((script) => script.textContent).join();
+  if (styles[0]?.textContent.includes(":active") && !code.includes('"touchstart"')) {
+    found.push("an iPhone shows :active only where something listens to touchstart");
+  }
   if (!styles[0]?.textContent.includes("{\n  /* Your colours: change these lines. */\n")) {
     found.push(
       "the line /* Your colours: change these lines. */ does not stand first in the root's rule",
