@@ -4,16 +4,18 @@ import { colour } from "./colour.ts";
 /** <colour-choice>: a slider around the colour wheel, and two buttons for the design's own colours and for grey. */
 class ColourChoice extends HTMLElement {
   connectedCallback() {
-    // "input" comes while the slider is drawn, so the designs change under the finger.
-    this.addEventListener("input", ({ target }) => {
-      const wanted = COLOURS.find(
-        (one) => target instanceof HTMLInputElement && one === target.value,
-      );
-      if (!wanted) return;
-      colour.value = wanted;
-      this.#show(wanted);
-    });
+    // "input" comes while the slider is drawn, so the designs change under the finger. A press where the drop rests
+    // gives only a "click".
+    this.addEventListener("input", (event) => this.#choose(event.target));
+    this.addEventListener("click", (event) => this.#choose(event.target));
     this.#show(colour.value);
+  }
+
+  #choose(input: EventTarget | null) {
+    const wanted = COLOURS.find((one) => input instanceof HTMLInputElement && one === input.value);
+    if (!wanted || wanted === colour.value) return;
+    colour.value = wanted;
+    this.#show(wanted);
   }
 
   #show(chosen: Colour) {
